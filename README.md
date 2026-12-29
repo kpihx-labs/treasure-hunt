@@ -1,40 +1,56 @@
-# mines
+# treasure-hunt
 
-`mines` is a fast, responsive Minesweeper built natively in Rust for real terminal use: a tiny split pane, a standard shell, tmux, SSH, or a large fullscreen terminal.
+A high-craft treasure-hunt adventure prototype inspired by **Microsoft Treasure Hunt** — with traps, tools, level progression, and rich polish, rendered through both a high-craft terminal UI and a high-craft browser graphical UI.
 
-## Why
+> **Status: prototype.** This is an active redesign, not a released product. The binary is **not installed**; do not install it during prototype work.
 
-Classic console Minesweeper implementations tend to assume an 80-column terminal, render tiny fixed cells, or expose mouse input at the expense of keyboard control. `mines` treats terminal geometry as live input. It expands cells when space exists and creates a cursor-centered viewport when the complete field cannot fit.
+## Vision
 
-## Features
+This is **not** a bare classic Minesweeper clone. The target is the feel of a polished adventure hunt: every level is a crafted treasure field with hidden dangers, blockers, collectible tools, and chained progression that rewards planning and discovery. Presentation matters as much as rules: tile art, palette, animation, audio/cue language, transitions, and feedback should feel deliberate and cohesive.
+
+## Mandatory Research Before Design or Implementation
+
+Every future agent working on visuals, gameplay, or progression must first **inspect real screenshots and gameplay videos of Microsoft Treasure Hunt** to match its visual craft and feel. Study its adventure mode, trap and tool presentation, progression pacing, tile readability, and polish before writing designs or code. Do not substitute assumptions from classic grid games.
+
+## Dual Frontend (Browser-First Portability)
+
+- **Browser graphical UI** — primary frontend for cross-infra portability: runs on any OS or machine with a browser, with full graphics, animation, mouse/touch/keyboard input, and responsive layout.
+- **Terminal UI** — first-class high-craft native experience: responsive geometry, keyboard-complete control, mouse support, and clean terminal restoration.
+
+Both frontends share one deterministic, UI-agnostic core engine so rules and progression stay identical everywhere.
+
+## 100% JSON Customization
+
+Everything is data-driven from JSON — no hard-coded adventure content:
+
+- **Rules**: field generation, safe starts, win/loss conditions, reveals, chording, and scoring.
+- **Blocking & traps**: obstacle patterns, trap types, densities, placement policies, and effects.
+- **Tools**: tool definitions, inventory, costs, charges, and behavior.
+- **Progression & chaining**: level sequences, unlocks, difficulty curves, branching/chained levels, and rewards.
+- **Themes**: palettes, tile art, fonts, effects, and per-level visual variations.
+- **Parameters**: dimensions, seeds, timings, limits, and tuning knobs.
+
+## Current Baseline (v1.0.0 engine)
+
+The original native terminal engine remains the working core and quality baseline while the redesign lands:
 
 - Beginner `9x9/10`, intermediate `16x16/40`, and expert `30x16/99` presets.
 - Arbitrary custom fields from `5x5` through `100x100`.
-- A guaranteed-safe 3x3 first-click zone.
-- Iterative flood fill with no recursion-depth risk.
-- Chording on revealed numbers.
+- Guaranteed-safe 3x3 first-click zone, iterative flood fill, and chording on revealed numbers.
 - Keyboard and mouse input with terminal state restored on every normal exit.
 - Responsive cells and automatic panning around the cursor.
 - Frozen win/loss board with explicit replay, scores, and quit actions.
 - Persistent top-ten times per exact field configuration.
 - Deterministic seeds for reproducible boards and debugging.
 
-## Install
+### Current terminal commands (baseline only)
 
 ```bash
-make install
-```
-
-The binary is installed through Cargo as `mines`.
-
-## Play
-
-```bash
-mines
-mines --difficulty beginner
-mines --difficulty expert
-mines --difficulty custom --width 40 --height 20 --mines 130
-mines --difficulty expert --seed 42
+treasure-hunt
+treasure-hunt --difficulty beginner
+treasure-hunt --difficulty expert
+treasure-hunt --difficulty custom --width 40 --height 20 --mines 130
+treasure-hunt --difficulty expert --seed 42
 ```
 
 | Action | Keyboard | Mouse |
@@ -47,27 +63,24 @@ mines --difficulty expert --seed 42
 | Restart | `R` | — |
 | Quit / close overlay | `Q` or `Esc` | — |
 
-## Persistence
+Baseline scores live under the platform data directory at `treasure-hunt/scores.json`, normally `$HOME/.local/share/treasure-hunt/scores.json` on Linux. Only completed fields are ranked.
 
-Scores live under the platform data directory at `mines/scores.json`, normally `$HOME/.local/share/mines/scores.json` on Linux. Only completed fields are ranked.
+## Roadmap
 
-## References
-
-The ignored `refs/` workspace contains read-only research clones:
-
-- `rwestlund/freesweep`: historical C/ncurses behavior and large-board precedent.
-- `jesper-olsen/minesweeper-rs`: first-click policy and solver-oriented CLI research.
-- `meihapps/minesweepe-rs`: modern no-guess, hint, mouse, and leaderboard research.
-
-No source code from those projects is copied into `mines`; this implementation is original.
+See `TODO.md` for the phased implementation plan and `CONTRACT.md` for the target behavior contract.
 
 ## Quality gate
 
 ```bash
 make check
+~/.agents/skills/k-agy/scripts/test-guard.sh cargo test
 ```
 
-This runs formatting, Clippy with warnings denied, all tests, a locked release build, and CLI smoke tests.
+This runs formatting, Clippy with warnings denied, all tests, a locked release build, and CLI smoke tests. Push `main` to GitLab first, then GitHub.
+
+## References
+
+The ignored `refs/` workspace contains read-only research clones used for historical behavior and modern engine precedents. No source code from those projects is copied here; this implementation is original.
 
 ## License
 

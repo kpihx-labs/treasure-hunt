@@ -6,8 +6,8 @@ TAG := v$(VERSION)
 help:
 	@printf '%s\n' \
 	  'make check       Format, lint, test, release-build, and smoke-test' \
-	  'make install     Install the native mines binary through Cargo' \
-	  'make push        Push main to GitHub and GitLab' \
+	  'make install     Install the native treasure-hunt binary through Cargo' \
+	  'make push        Push main to GitLab first, then GitHub' \
 	  'make tag         Create the current version tag' \
 	  'make push-tags   Push only the current version tag' \
 	  'make release     Check, push, tag, and push the current tag'
@@ -24,14 +24,14 @@ install: check
 	cargo install --path . --force --locked
 
 push:
-	git push github main
 	git push gitlab main
+	git push github main
 
 tag:
 	git rev-parse --verify "refs/tags/$(TAG)" >/dev/null 2>&1 || git tag -a "$(TAG)" -m "Release $(TAG)"
 
 push-tags:
-	git push github "refs/tags/$(TAG)"
 	git push gitlab "refs/tags/$(TAG)"
+	git push github "refs/tags/$(TAG)"
 
 release: check push tag push-tags

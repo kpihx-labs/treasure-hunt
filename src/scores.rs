@@ -92,7 +92,7 @@ impl Scores {
 }
 
 fn path() -> Option<PathBuf> {
-    dirs::data_local_dir().map(|directory| directory.join("mines").join("scores.json"))
+    dirs::data_local_dir().map(|directory| directory.join("treasure-hunt").join("scores.json"))
 }
 
 pub fn format_time(milliseconds: u128) -> String {

@@ -18,7 +18,7 @@ pub fn parse(args: impl Iterator<Item = String>) -> Result<Action, String> {
             "-h" | "--help" => return Ok(Action::Print(help())),
             "-V" | "--version" => {
                 return Ok(Action::Print(format!(
-                    "mines {}",
+                    "treasure-hunt {}",
                     env!("CARGO_PKG_VERSION")
                 )));
             }
@@ -66,7 +66,7 @@ fn number<T: std::str::FromStr>(
 
 pub fn help() -> String {
     format!(
-        "mines {}\nA fast, responsive Minesweeper for the terminal.\n\nUSAGE:\n  mines [OPTIONS]\n\nOPTIONS:\n  -d, --difficulty <LEVEL>  beginner, intermediate, expert, or custom [default: intermediate]\n      --width <COLUMNS>      Custom board width (5..=100)\n      --height <ROWS>        Custom board height (5..=100)\n      --mines <COUNT>        Custom mine count\n      --seed <NUMBER>        Reproducible board seed\n  -h, --help                 Print help\n  -V, --version              Print version\n\nEXAMPLES:\n  mines -d beginner\n  mines -d expert\n  mines -d custom --width 40 --height 20 --mines 130",
+        "treasure-hunt {}\nA fast, responsive treasure-hunt prototype for the terminal.\n\nUSAGE:\n  treasure-hunt [OPTIONS]\n\nOPTIONS:\n  -d, --difficulty <LEVEL>  beginner, intermediate, expert, or custom [default: intermediate]\n      --width <COLUMNS>      Custom board width (5..=100)\n      --height <ROWS>        Custom board height (5..=100)\n      --mines <COUNT>        Custom mine count\n      --seed <NUMBER>        Reproducible board seed\n  -h, --help                 Print help\n  -V, --version              Print version\n\nEXAMPLES:\n  treasure-hunt -d beginner\n  treasure-hunt -d expert\n  treasure-hunt -d custom --width 40 --height 20 --mines 130",
         env!("CARGO_PKG_VERSION")
     )
 }

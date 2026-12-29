@@ -1,11 +1,12 @@
 [package]
-name = "mines"
+name = "treasure-hunt"
 version = "1.0.0"
 edition = "2024"
-description = "A responsive, native Minesweeper for the terminal"
+authors = ["KpihX"]
+description = "A customizable treasure-hunt adventure prototype with terminal and browser frontends"
 license = "BUSL-1.1"
-repository = "https://github.com/kpihx-labs/mines"
-keywords = ["game", "minesweeper", "terminal", "tui"]
+repository = "https://github.com/kpihx-labs/treasure-hunt"
+keywords = ["game", "treasure-hunt", "terminal", "tui"]
 categories = ["command-line-utilities", "games"]
 
 [dependencies]

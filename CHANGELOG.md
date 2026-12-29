@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — prototype
+
+- Rename the project from `mines` to `treasure-hunt` and retire the installed binary.
+- Begin the high-craft Microsoft Treasure Hunt-inspired redesign: adventure mode with traps, tools, progression, and rich polish.
+- Target a dual frontend (high-craft terminal UI + browser-first graphical UI) with 100% JSON-driven customization.
+- Add mandatory visual/gameplay reference research of Microsoft Treasure Hunt before design and implementation.
+
 ## 1.0.0 - 2026-11-05
 
 - Ship an original Rust Minesweeper engine with safe-first generation, flood reveal, flags, chording, and exact win/loss detection.
