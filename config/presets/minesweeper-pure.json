@@ -1,0 +1,278 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "id": "minesweeper-pure",
+  "label": "Minesweeper",
+  "rules": {
+    "win_condition": {
+      "kind": "reveal_safe"
+    },
+    "hearts_enabled": false,
+    "instant_death": true,
+    "god_mode": false,
+    "traps_enabled": true,
+    "monsters_enabled": false,
+    "boulders_enabled": false,
+    "walls_enabled": false,
+    "fog_of_war": false,
+    "tools_enabled": false,
+    "infinite_tools": false,
+    "shop_enabled": false,
+    "bonus_levels_enabled": false,
+    "timer_enabled": true,
+    "adventurer_movement_required": false,
+    "chording_enabled": true,
+    "safe_first_click": true,
+    "no_guess_mode": false
+  },
+  "tuning": {
+    "starting_hearts": 1,
+    "max_hearts": 1,
+    "starting_currency": 0,
+    "safe_start_radius": 1,
+    "no_guess_max_attempts": 250,
+    "sight_radius": 8,
+    "move_neighbors": 4,
+    "clue_neighbors": 8,
+    "flood_reveal": true,
+    "flags_enabled": true,
+    "allow_move_on_flags": false,
+    "timer_expiry": "lose",
+    "default_seed": null
+  },
+  "tools": {},
+  "traps": {
+    "spikes": {
+      "enabled": true,
+      "label": "Spring spikes",
+      "visual": "spikes",
+      "damage": 1,
+      "counts_as_clue": true,
+      "single_use": true
+    }
+  },
+  "obstacles": {},
+  "monsters": {},
+  "loot": {},
+  "shops": {},
+  "themes": {
+    "plain": {
+      "label": "Graphite",
+      "palette": {
+        "canvas": "#22262A",
+        "panel": "#474C52",
+        "text": "#F9FAFB",
+        "muted": "#B2BAC2",
+        "accent": "#ACE3FA",
+        "danger": "#FFA1AA",
+        "reward": "#FFE198",
+        "focus": "#FFFFFF"
+      },
+      "tiles": {
+        "covered": {
+          "glyph": "▒",
+          "foreground": "#F9FAFB",
+          "background": "#474C52",
+          "sprite": null
+        },
+        "floor": {
+          "glyph": "·",
+          "foreground": "#B2BAC2",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "player": {
+          "glyph": "@",
+          "foreground": "#FFFFFF",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "flag": {
+          "glyph": "!",
+          "foreground": "#FFA1AA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "exit": {
+          "glyph": "↓",
+          "foreground": "#ACE3FA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "bonus_exit": {
+          "glyph": "⇩",
+          "foreground": "#FFE198",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "clue": {
+          "glyph": "1",
+          "foreground": "#F9FAFB",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "fallback": {
+          "glyph": "?",
+          "foreground": "#F9FAFB",
+          "background": "#22262A",
+          "sprite": null
+        }
+      },
+      "visuals": {
+        "pick": {
+          "glyph": "P",
+          "foreground": "#ACE3FA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "charge": {
+          "glyph": "D",
+          "foreground": "#FFA1AA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "survey": {
+          "glyph": "M",
+          "foreground": "#F9FAFB",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "dart": {
+          "glyph": "→",
+          "foreground": "#FFFFFF",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "blade": {
+          "glyph": "/",
+          "foreground": "#ACE3FA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "spikes": {
+          "glyph": "^",
+          "foreground": "#FFA1AA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "slab": {
+          "glyph": "#",
+          "foreground": "#B2BAC2",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "rubble": {
+          "glyph": "O",
+          "foreground": "#B2BAC2",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "gate": {
+          "glyph": "+",
+          "foreground": "#ACE3FA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "webwalker": {
+          "glyph": "s",
+          "foreground": "#FFA1AA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "burrower": {
+          "glyph": "S",
+          "foreground": "#FFA1AA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "sentinel": {
+          "glyph": "G",
+          "foreground": "#FFA1AA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "nugget": {
+          "glyph": "$",
+          "foreground": "#FFE198",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "crystal": {
+          "glyph": "*",
+          "foreground": "#ACE3FA",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "cache": {
+          "glyph": "▣",
+          "foreground": "#FFE198",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "first_aid": {
+          "glyph": "+",
+          "foreground": "#FFFFFF",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "supply": {
+          "glyph": "□",
+          "foreground": "#F9FAFB",
+          "background": "#22262A",
+          "sprite": null
+        },
+        "depot": {
+          "glyph": "%",
+          "foreground": "#FFE198",
+          "background": "#22262A",
+          "sprite": null
+        }
+      },
+      "font": null,
+      "tile_size": 36,
+      "animation_ms": {
+        "move": 0,
+        "reveal": 0,
+        "damage": 0,
+        "loot": 0,
+        "transition": 0
+      },
+      "audio": {
+        "ambient": null,
+        "cues": {}
+      }
+    }
+  },
+  "progression": {
+    "start": "grid",
+    "levels": {
+      "grid": {
+        "label": "Intermediate grid",
+        "kind": "field",
+        "theme": "plain",
+        "board": {
+          "width": 16,
+          "height": 16,
+          "seed": null,
+          "start": null,
+          "exit": null,
+          "placements": []
+        },
+        "shop": null,
+        "timer_seconds": null,
+        "win_condition": null,
+        "spawns": {
+          "traps": {
+            "spikes": 40
+          },
+          "obstacles": {},
+          "monsters": {},
+          "loot": {}
+        },
+        "transitions": {},
+        "entry_effects": [],
+        "completion_effects": []
+      }
+    }
+  }
+}

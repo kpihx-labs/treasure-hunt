@@ -30,6 +30,12 @@ Everything is data-driven from JSON — no hard-coded adventure content:
 - **Themes**: palettes, tile art, fonts, effects, and per-level visual variations.
 - **Parameters**: dimensions, seeds, timings, limits, and tuning knobs.
 
+## Phase 0 deliverables
+
+The visual study describes the source material and the comparison criteria for both frontends. [Visual reference](research/VISUAL_REFERENCE.md)
+
+Four versioned JSON presets are available for validation through `cargo run --locked -- --validate-config config/presets/*.json`. Gameplay integration is a later phase. [Configuration contract](config/README.md)
+
 ## Current Baseline (v1.0.0 engine)
 
 The original native terminal engine remains the working core and quality baseline while the redesign lands:

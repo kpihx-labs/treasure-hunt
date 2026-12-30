@@ -1,0 +1,1493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Treasure hunt configuration v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "label",
+    "rules",
+    "tuning",
+    "tools",
+    "traps",
+    "obstacles",
+    "monsters",
+    "loot",
+    "shops",
+    "themes",
+    "progression"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "rules": {
+      "$ref": "#/$defs/rules"
+    },
+    "tuning": {
+      "$ref": "#/$defs/tuning"
+    },
+    "tools": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "traps": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/trap"
+      }
+    },
+    "obstacles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/obstacle"
+      }
+    },
+    "monsters": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/monster"
+      }
+    },
+    "loot": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/loot"
+      }
+    },
+    "shops": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/shop"
+      }
+    },
+    "themes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/theme"
+      },
+      "minProperties": 1
+    },
+    "progression": {
+      "type": "object",
+      "required": [
+        "start",
+        "levels"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/id"
+        },
+        "levels": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/level"
+          },
+          "minProperties": 1
+        }
+      }
+    },
+    "$schema": {
+      "const": "../schema.json"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "asset": {
+      "type": "string",
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.[A-Za-z0-9]{1,8}$"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "point": {
+      "type": "object",
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199
+        }
+      }
+    },
+    "goal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "disabled",
+                "reach_exit",
+                "reveal_safe",
+                "defeat_all_monsters"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "collect_currency"
+              ]
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "turns"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "survive"
+              ]
+            },
+            "turns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        }
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "required": [
+        "win_condition",
+        "hearts_enabled",
+        "instant_death",
+        "god_mode",
+        "traps_enabled",
+        "monsters_enabled",
+        "boulders_enabled",
+        "walls_enabled",
+        "fog_of_war",
+        "tools_enabled",
+        "infinite_tools",
+        "shop_enabled",
+        "bonus_levels_enabled",
+        "timer_enabled",
+        "adventurer_movement_required",
+        "chording_enabled",
+        "safe_first_click",
+        "no_guess_mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "win_condition": {
+          "$ref": "#/$defs/goal"
+        },
+        "hearts_enabled": {
+          "type": "boolean"
+        },
+        "instant_death": {
+          "type": "boolean"
+        },
+        "god_mode": {
+          "type": "boolean"
+        },
+        "traps_enabled": {
+          "type": "boolean"
+        },
+        "monsters_enabled": {
+          "type": "boolean"
+        },
+        "boulders_enabled": {
+          "type": "boolean"
+        },
+        "walls_enabled": {
+          "type": "boolean"
+        },
+        "fog_of_war": {
+          "type": "boolean"
+        },
+        "tools_enabled": {
+          "type": "boolean"
+        },
+        "infinite_tools": {
+          "type": "boolean"
+        },
+        "shop_enabled": {
+          "type": "boolean"
+        },
+        "bonus_levels_enabled": {
+          "type": "boolean"
+        },
+        "timer_enabled": {
+          "type": "boolean"
+        },
+        "adventurer_movement_required": {
+          "type": "boolean"
+        },
+        "chording_enabled": {
+          "type": "boolean"
+        },
+        "safe_first_click": {
+          "type": "boolean"
+        },
+        "no_guess_mode": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tuning": {
+      "type": "object",
+      "required": [
+        "starting_hearts",
+        "max_hearts",
+        "starting_currency",
+        "safe_start_radius",
+        "no_guess_max_attempts",
+        "sight_radius",
+        "move_neighbors",
+        "clue_neighbors",
+        "flood_reveal",
+        "flags_enabled",
+        "allow_move_on_flags",
+        "timer_expiry",
+        "default_seed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "starting_hearts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_hearts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "starting_currency": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "safe_start_radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "no_guess_max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "sight_radius": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "move_neighbors": {
+          "enum": [
+            4,
+            8
+          ]
+        },
+        "clue_neighbors": {
+          "enum": [
+            4,
+            8
+          ]
+        },
+        "flood_reveal": {
+          "type": "boolean"
+        },
+        "flags_enabled": {
+          "type": "boolean"
+        },
+        "allow_move_on_flags": {
+          "type": "boolean"
+        },
+        "timer_expiry": {
+          "enum": [
+            "lose",
+            "complete",
+            "return"
+          ]
+        },
+        "default_seed": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "reveal",
+                "mark_traps"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "targets"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "remove"
+              ]
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "cover",
+                  "traps",
+                  "obstacles",
+                  "monsters"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "damage_monsters",
+                "heal",
+                "grant_currency",
+                "grant_shield",
+                "increase_max_hearts"
+              ]
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "tool",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "grant_tool",
+                "increase_tool_capacity"
+              ]
+            },
+            "tool": {
+              "$ref": "#/$defs/id"
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "amount",
+            "duration"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "currency_multiplier"
+              ]
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "duration": {
+              "enum": [
+                "level",
+                "run"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "visual",
+        "capacity",
+        "starting_charges",
+        "charges_per_use",
+        "persistence",
+        "target",
+        "required_tags",
+        "range",
+        "radius",
+        "area",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "starting_charges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "charges_per_use": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "persistence": {
+          "enum": [
+            "level",
+            "run"
+          ]
+        },
+        "target": {
+          "enum": [
+            "self",
+            "cell",
+            "monster",
+            "obstacle"
+          ]
+        },
+        "required_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "range": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "radius": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "area": {
+          "enum": [
+            "square",
+            "diamond",
+            "cross"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "trap": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "visual",
+        "damage",
+        "counts_as_clue",
+        "single_use"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        },
+        "damage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "counts_as_clue": {
+          "type": "boolean"
+        },
+        "single_use": {
+          "type": "boolean"
+        }
+      }
+    },
+    "obstacle": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "visual",
+        "category",
+        "blocks_movement",
+        "blocks_sight",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        },
+        "category": {
+          "enum": [
+            "wall",
+            "boulder",
+            "other"
+          ]
+        },
+        "blocks_movement": {
+          "type": "boolean"
+        },
+        "blocks_sight": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "monster": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "visual",
+        "health",
+        "damage",
+        "behavior",
+        "movement_period",
+        "blocks_movement",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        },
+        "health": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "damage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "behavior": {
+          "enum": [
+            "stationary",
+            "patrol",
+            "pursue"
+          ]
+        },
+        "movement_period": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "blocks_movement": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "loot": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "visual",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "price",
+        "stock",
+        "price_step",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stock": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price_step": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "shop": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "label",
+        "visual",
+        "offers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "visual": {
+          "$ref": "#/$defs/id"
+        },
+        "offers": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/offer"
+          }
+        }
+      }
+    },
+    "tile": {
+      "type": "object",
+      "required": [
+        "glyph",
+        "foreground",
+        "background",
+        "sprite"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "glyph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "pattern": "[^\\s]",
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f]"
+          }
+        },
+        "foreground": {
+          "$ref": "#/$defs/color"
+        },
+        "background": {
+          "$ref": "#/$defs/color"
+        },
+        "sprite": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "required": [
+        "label",
+        "palette",
+        "tiles",
+        "visuals",
+        "font",
+        "tile_size",
+        "animation_ms",
+        "audio"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "palette": {
+          "type": "object",
+          "required": [
+            "canvas",
+            "panel",
+            "text",
+            "muted",
+            "accent",
+            "danger",
+            "reward",
+            "focus"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "canvas": {
+              "$ref": "#/$defs/color"
+            },
+            "panel": {
+              "$ref": "#/$defs/color"
+            },
+            "text": {
+              "$ref": "#/$defs/color"
+            },
+            "muted": {
+              "$ref": "#/$defs/color"
+            },
+            "accent": {
+              "$ref": "#/$defs/color"
+            },
+            "danger": {
+              "$ref": "#/$defs/color"
+            },
+            "reward": {
+              "$ref": "#/$defs/color"
+            },
+            "focus": {
+              "$ref": "#/$defs/color"
+            }
+          }
+        },
+        "tiles": {
+          "type": "object",
+          "required": [
+            "covered",
+            "floor",
+            "player",
+            "flag",
+            "exit",
+            "bonus_exit",
+            "clue",
+            "fallback"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "covered": {
+              "$ref": "#/$defs/tile"
+            },
+            "floor": {
+              "$ref": "#/$defs/tile"
+            },
+            "player": {
+              "$ref": "#/$defs/tile"
+            },
+            "flag": {
+              "$ref": "#/$defs/tile"
+            },
+            "exit": {
+              "$ref": "#/$defs/tile"
+            },
+            "bonus_exit": {
+              "$ref": "#/$defs/tile"
+            },
+            "clue": {
+              "$ref": "#/$defs/tile"
+            },
+            "fallback": {
+              "$ref": "#/$defs/tile"
+            }
+          }
+        },
+        "visuals": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/tile"
+          }
+        },
+        "font": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/asset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tile_size": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 160
+        },
+        "animation_ms": {
+          "type": "object",
+          "required": [
+            "move",
+            "reveal",
+            "damage",
+            "loot",
+            "transition"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "move": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "reveal": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "damage": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "loot": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "transition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          }
+        },
+        "audio": {
+          "type": "object",
+          "required": [
+            "ambient",
+            "cues"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ambient": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/asset"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cues": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/asset"
+              }
+            }
+          }
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "required": [
+        "at",
+        "catalog",
+        "entity"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/point"
+        },
+        "catalog": {
+          "enum": [
+            "traps",
+            "obstacles",
+            "monsters",
+            "loot"
+          ]
+        },
+        "entity": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "seed",
+        "start",
+        "exit",
+        "placements"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "object",
+      "minProperties": 0,
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bonus": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": [
+        "label",
+        "kind",
+        "theme",
+        "board",
+        "shop",
+        "timer_seconds",
+        "win_condition",
+        "spawns",
+        "transitions",
+        "entry_effects",
+        "completion_effects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "field",
+            "shop",
+            "bonus"
+          ]
+        },
+        "theme": {
+          "$ref": "#/$defs/id"
+        },
+        "board": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/board"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timer_seconds": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "win_condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/goal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spawns": {
+          "type": "object",
+          "required": [
+            "traps",
+            "obstacles",
+            "monsters",
+            "loot"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "traps": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40000
+              }
+            },
+            "obstacles": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40000
+              }
+            },
+            "monsters": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40000
+              }
+            },
+            "loot": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40000
+              }
+            }
+          }
+        },
+        "transitions": {
+          "$ref": "#/$defs/transitions"
+        },
+        "entry_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "completion_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "shop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "board": {
+                "type": "null"
+              },
+              "shop": {
+                "$ref": "#/$defs/id"
+              },
+              "timer_seconds": {
+                "type": "null"
+              },
+              "win_condition": {
+                "type": "null"
+              },
+              "spawns": {
+                "properties": {
+                  "traps": {
+                    "maxProperties": 0
+                  },
+                  "obstacles": {
+                    "maxProperties": 0
+                  },
+                  "monsters": {
+                    "maxProperties": 0
+                  },
+                  "loot": {
+                    "maxProperties": 0
+                  }
+                }
+              },
+              "transitions": {
+                "required": [
+                  "complete"
+                ],
+                "maxProperties": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "board": {
+                "$ref": "#/$defs/board"
+              },
+              "shop": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "field"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "transitions": {
+                "additionalProperties": false,
+                "properties": {
+                  "complete": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "exit": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "bonus": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "timeout": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "transitions": {
+                "not": {
+                  "required": [
+                    "bonus"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

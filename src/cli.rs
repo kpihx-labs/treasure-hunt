@@ -3,15 +3,25 @@ use crate::game::GameConfig;
 pub enum Action {
     Run(GameConfig),
     Print(String),
+    ValidateConfig(Vec<String>),
 }
 
 pub fn parse(args: impl Iterator<Item = String>) -> Result<Action, String> {
+    let mut args = args.peekable();
+    if args.peek().is_some_and(|arg| arg == "--validate-config") {
+        args.next();
+        let paths: Vec<_> = args.collect();
+        if paths.is_empty() {
+            return Err("--validate-config requires at least one path".into());
+        }
+        return Ok(Action::ValidateConfig(paths));
+    }
+
     let mut difficulty = "intermediate".to_string();
     let mut width = None;
     let mut height = None;
     let mut mines = None;
     let mut seed = None;
-    let mut args = args.peekable();
 
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -66,7 +76,7 @@ fn number<T: std::str::FromStr>(
 
 pub fn help() -> String {
     format!(
-        "treasure-hunt {}\nA fast, responsive treasure-hunt prototype for the terminal.\n\nUSAGE:\n  treasure-hunt [OPTIONS]\n\nOPTIONS:\n  -d, --difficulty <LEVEL>  beginner, intermediate, expert, or custom [default: intermediate]\n      --width <COLUMNS>      Custom board width (5..=100)\n      --height <ROWS>        Custom board height (5..=100)\n      --mines <COUNT>        Custom mine count\n      --seed <NUMBER>        Reproducible board seed\n  -h, --help                 Print help\n  -V, --version              Print version\n\nEXAMPLES:\n  treasure-hunt -d beginner\n  treasure-hunt -d expert\n  treasure-hunt -d custom --width 40 --height 20 --mines 130",
+        "treasure-hunt {}\nA fast, responsive treasure-hunt prototype for the terminal.\n\nUSAGE:\n  treasure-hunt [OPTIONS]\n\nOPTIONS:\n  -d, --difficulty <LEVEL>  beginner, intermediate, expert, or custom [default: intermediate]\n      --width <COLUMNS>      Custom board width (5..=100)\n      --height <ROWS>        Custom board height (5..=100)\n      --mines <COUNT>        Custom mine count\n      --seed <NUMBER>        Reproducible board seed\n      --validate-config <PATH>...  Validate phase 0 JSON configurations\n  -h, --help                 Print help\n  -V, --version              Print version\n\nEXAMPLES:\n  treasure-hunt -d beginner\n  treasure-hunt -d expert\n  treasure-hunt -d custom --width 40 --height 20 --mines 130",
         env!("CARGO_PKG_VERSION")
     )
 }

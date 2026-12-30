@@ -2,6 +2,7 @@
 
 VERSION := $(shell cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
 TAG := v$(VERSION)
+TEST_GUARD ?= $(HOME)/.agents/skills/k-agy/scripts/test-guard.sh
 
 help:
 	@printf '%s\n' \
@@ -15,10 +16,11 @@ help:
 check:
 	cargo fmt --check
 	cargo clippy --all-targets --all-features -- -D warnings
-	cargo test --all-targets --all-features
+	"$(TEST_GUARD)" cargo test --all-targets --all-features
 	cargo build --release --locked
 	cargo run --locked -- --help
 	cargo run --locked -- --version
+	cargo run --locked -- --validate-config config/presets/*.json
 
 install: check
 	cargo install --path . --force --locked

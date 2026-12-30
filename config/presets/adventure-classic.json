@@ -1,0 +1,921 @@
+{
+  "$schema": "../schema.json",
+  "schema_version": 1,
+  "id": "adventure-classic",
+  "label": "Classic expedition",
+  "rules": {
+    "win_condition": {
+      "kind": "reach_exit"
+    },
+    "hearts_enabled": true,
+    "instant_death": false,
+    "god_mode": false,
+    "traps_enabled": true,
+    "monsters_enabled": true,
+    "boulders_enabled": true,
+    "walls_enabled": true,
+    "fog_of_war": true,
+    "tools_enabled": true,
+    "infinite_tools": false,
+    "shop_enabled": true,
+    "bonus_levels_enabled": true,
+    "timer_enabled": true,
+    "adventurer_movement_required": true,
+    "chording_enabled": true,
+    "safe_first_click": true,
+    "no_guess_mode": false
+  },
+  "tuning": {
+    "starting_hearts": 3,
+    "max_hearts": 5,
+    "starting_currency": 18,
+    "safe_start_radius": 1,
+    "no_guess_max_attempts": 250,
+    "sight_radius": 8,
+    "move_neighbors": 4,
+    "clue_neighbors": 8,
+    "flood_reveal": true,
+    "flags_enabled": true,
+    "allow_move_on_flags": false,
+    "timer_expiry": "lose",
+    "default_seed": null
+  },
+  "tools": {
+    "pick": {
+      "enabled": true,
+      "label": "Prospecting pick",
+      "visual": "pick",
+      "capacity": 8,
+      "starting_charges": 2,
+      "charges_per_use": 1,
+      "persistence": "run",
+      "target": "cell",
+      "required_tags": [
+        "fracturable"
+      ],
+      "range": 1,
+      "radius": 0,
+      "area": "square",
+      "effects": [
+        {
+          "kind": "reveal"
+        },
+        {
+          "kind": "remove",
+          "targets": [
+            "obstacles"
+          ]
+        }
+      ]
+    },
+    "charge": {
+      "enabled": true,
+      "label": "Demolition charge",
+      "visual": "charge",
+      "capacity": 8,
+      "starting_charges": 1,
+      "charges_per_use": 1,
+      "persistence": "run",
+      "target": "cell",
+      "required_tags": [],
+      "range": 1,
+      "radius": 1,
+      "area": "square",
+      "effects": [
+        {
+          "kind": "remove",
+          "targets": [
+            "cover",
+            "traps",
+            "obstacles",
+            "monsters"
+          ]
+        }
+      ]
+    },
+    "survey": {
+      "enabled": true,
+      "label": "Survey sheet",
+      "visual": "survey",
+      "capacity": 8,
+      "starting_charges": 1,
+      "charges_per_use": 1,
+      "persistence": "run",
+      "target": "cell",
+      "required_tags": [],
+      "range": 3,
+      "radius": 2,
+      "area": "square",
+      "effects": [
+        {
+          "kind": "mark_traps"
+        }
+      ]
+    },
+    "dart": {
+      "enabled": true,
+      "label": "Hunter dart",
+      "visual": "dart",
+      "capacity": 8,
+      "starting_charges": 0,
+      "charges_per_use": 1,
+      "persistence": "level",
+      "target": "monster",
+      "required_tags": [],
+      "range": 3,
+      "radius": 0,
+      "area": "square",
+      "effects": [
+        {
+          "kind": "damage_monsters",
+          "amount": 2
+        }
+      ]
+    },
+    "blade": {
+      "enabled": true,
+      "label": "Brush blade",
+      "visual": "blade",
+      "capacity": 1,
+      "starting_charges": 0,
+      "charges_per_use": 0,
+      "persistence": "level",
+      "target": "monster",
+      "required_tags": [],
+      "range": 1,
+      "radius": 0,
+      "area": "square",
+      "effects": [
+        {
+          "kind": "damage_monsters",
+          "amount": 3
+        }
+      ]
+    }
+  },
+  "traps": {
+    "spikes": {
+      "enabled": true,
+      "label": "Spring spikes",
+      "visual": "spikes",
+      "damage": 1,
+      "counts_as_clue": true,
+      "single_use": true
+    }
+  },
+  "obstacles": {
+    "slab": {
+      "enabled": true,
+      "label": "Masonry",
+      "visual": "slab",
+      "category": "wall",
+      "blocks_movement": true,
+      "blocks_sight": true,
+      "tags": [
+        "reinforced"
+      ]
+    },
+    "rubble": {
+      "enabled": true,
+      "label": "Fractured rock",
+      "visual": "rubble",
+      "category": "boulder",
+      "blocks_movement": true,
+      "blocks_sight": false,
+      "tags": [
+        "fracturable"
+      ]
+    },
+    "gate": {
+      "enabled": true,
+      "label": "Rusted gate",
+      "visual": "gate",
+      "category": "other",
+      "blocks_movement": true,
+      "blocks_sight": true,
+      "tags": [
+        "reinforced"
+      ]
+    }
+  },
+  "monsters": {
+    "webwalker": {
+      "enabled": true,
+      "label": "Cave spider",
+      "visual": "webwalker",
+      "health": 1,
+      "damage": 1,
+      "behavior": "patrol",
+      "movement_period": 3,
+      "blocks_movement": true,
+      "tags": [
+        "beast"
+      ]
+    },
+    "burrower": {
+      "enabled": true,
+      "label": "Sand viper",
+      "visual": "burrower",
+      "health": 2,
+      "damage": 1,
+      "behavior": "stationary",
+      "movement_period": 1,
+      "blocks_movement": true,
+      "tags": [
+        "beast"
+      ]
+    },
+    "sentinel": {
+      "enabled": true,
+      "label": "Clay sentinel",
+      "visual": "sentinel",
+      "health": 3,
+      "damage": 2,
+      "behavior": "pursue",
+      "movement_period": 4,
+      "blocks_movement": true,
+      "tags": [
+        "construct"
+      ]
+    }
+  },
+  "loot": {
+    "nugget": {
+      "enabled": true,
+      "label": "Ore nugget",
+      "visual": "nugget",
+      "effects": [
+        {
+          "kind": "grant_currency",
+          "amount": 8
+        }
+      ]
+    },
+    "crystal": {
+      "enabled": true,
+      "label": "Prism shard",
+      "visual": "crystal",
+      "effects": [
+        {
+          "kind": "grant_currency",
+          "amount": 30
+        }
+      ]
+    },
+    "cache": {
+      "enabled": true,
+      "label": "Sealed cache",
+      "visual": "cache",
+      "effects": [
+        {
+          "kind": "grant_currency",
+          "amount": 45
+        },
+        {
+          "kind": "grant_tool",
+          "tool": "dart",
+          "amount": 2
+        }
+      ]
+    },
+    "first_aid": {
+      "enabled": true,
+      "label": "Bandages",
+      "visual": "first_aid",
+      "effects": [
+        {
+          "kind": "heal",
+          "amount": 1
+        }
+      ]
+    },
+    "supply": {
+      "enabled": true,
+      "label": "Survey kit",
+      "visual": "supply",
+      "effects": [
+        {
+          "kind": "grant_tool",
+          "tool": "survey",
+          "amount": 1
+        }
+      ]
+    },
+    "blade": {
+      "enabled": true,
+      "label": "Found brush blade",
+      "visual": "blade",
+      "effects": [
+        {
+          "kind": "grant_tool",
+          "tool": "blade",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  "shops": {
+    "depot": {
+      "enabled": true,
+      "label": "Waystation counter",
+      "visual": "depot",
+      "offers": {
+        "pick": {
+          "enabled": true,
+          "label": "Prospecting pick",
+          "price": 12,
+          "stock": 4,
+          "price_step": 2,
+          "effects": [
+            {
+              "kind": "grant_tool",
+              "tool": "pick",
+              "amount": 1
+            }
+          ]
+        },
+        "charge": {
+          "enabled": true,
+          "label": "Demolition charge",
+          "price": 20,
+          "stock": 2,
+          "price_step": 3,
+          "effects": [
+            {
+              "kind": "grant_tool",
+              "tool": "charge",
+              "amount": 1
+            }
+          ]
+        },
+        "survey": {
+          "enabled": true,
+          "label": "Survey sheet",
+          "price": 18,
+          "stock": null,
+          "price_step": 2,
+          "effects": [
+            {
+              "kind": "grant_tool",
+              "tool": "survey",
+              "amount": 1
+            }
+          ]
+        },
+        "belt": {
+          "enabled": true,
+          "label": "Reinforced belt",
+          "price": 55,
+          "stock": 1,
+          "price_step": 15,
+          "effects": [
+            {
+              "kind": "increase_tool_capacity",
+              "tool": "pick",
+              "amount": 2
+            }
+          ]
+        },
+        "shield": {
+          "enabled": true,
+          "label": "Guard charm",
+          "price": 24,
+          "stock": 2,
+          "price_step": 4,
+          "effects": [
+            {
+              "kind": "grant_shield",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "themes": {
+    "amber": {
+      "label": "Amber caverns",
+      "palette": {
+        "canvas": "#20282C",
+        "panel": "#705133",
+        "text": "#FFF2D0",
+        "muted": "#ADB7BA",
+        "accent": "#A9E3D0",
+        "danger": "#FF9384",
+        "reward": "#FFD16A",
+        "focus": "#FFFFFF"
+      },
+      "tiles": {
+        "covered": {
+          "glyph": "▒",
+          "foreground": "#FFF2D0",
+          "background": "#705133",
+          "sprite": null
+        },
+        "floor": {
+          "glyph": "·",
+          "foreground": "#ADB7BA",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "player": {
+          "glyph": "@",
+          "foreground": "#FFFFFF",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "flag": {
+          "glyph": "!",
+          "foreground": "#FF9384",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "exit": {
+          "glyph": "↓",
+          "foreground": "#A9E3D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "bonus_exit": {
+          "glyph": "⇩",
+          "foreground": "#FFD16A",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "clue": {
+          "glyph": "1",
+          "foreground": "#FFF2D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "fallback": {
+          "glyph": "?",
+          "foreground": "#FFF2D0",
+          "background": "#20282C",
+          "sprite": null
+        }
+      },
+      "visuals": {
+        "pick": {
+          "glyph": "P",
+          "foreground": "#A9E3D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "charge": {
+          "glyph": "D",
+          "foreground": "#FF9384",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "survey": {
+          "glyph": "M",
+          "foreground": "#FFF2D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "dart": {
+          "glyph": "→",
+          "foreground": "#FFFFFF",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "blade": {
+          "glyph": "/",
+          "foreground": "#A9E3D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "spikes": {
+          "glyph": "^",
+          "foreground": "#FF9384",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "slab": {
+          "glyph": "#",
+          "foreground": "#ADB7BA",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "rubble": {
+          "glyph": "O",
+          "foreground": "#ADB7BA",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "gate": {
+          "glyph": "+",
+          "foreground": "#A9E3D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "webwalker": {
+          "glyph": "s",
+          "foreground": "#FF9384",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "burrower": {
+          "glyph": "S",
+          "foreground": "#FF9384",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "sentinel": {
+          "glyph": "G",
+          "foreground": "#FF9384",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "nugget": {
+          "glyph": "$",
+          "foreground": "#FFD16A",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "crystal": {
+          "glyph": "*",
+          "foreground": "#A9E3D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "cache": {
+          "glyph": "▣",
+          "foreground": "#FFD16A",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "first_aid": {
+          "glyph": "+",
+          "foreground": "#FFFFFF",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "supply": {
+          "glyph": "□",
+          "foreground": "#FFF2D0",
+          "background": "#20282C",
+          "sprite": null
+        },
+        "depot": {
+          "glyph": "%",
+          "foreground": "#FFD16A",
+          "background": "#20282C",
+          "sprite": null
+        }
+      },
+      "font": null,
+      "tile_size": 48,
+      "animation_ms": {
+        "move": 100,
+        "reveal": 160,
+        "damage": 300,
+        "loot": 240,
+        "transition": 460
+      },
+      "audio": {
+        "ambient": null,
+        "cues": {}
+      }
+    },
+    "vault": {
+      "label": "Salt vault",
+      "palette": {
+        "canvas": "#1C242C",
+        "panel": "#47435D",
+        "text": "#F8F3FF",
+        "muted": "#B8C3D0",
+        "accent": "#8FE8E2",
+        "danger": "#FFA5A5",
+        "reward": "#FFD991",
+        "focus": "#FFFFFF"
+      },
+      "tiles": {
+        "covered": {
+          "glyph": "▒",
+          "foreground": "#F8F3FF",
+          "background": "#47435D",
+          "sprite": null
+        },
+        "floor": {
+          "glyph": "·",
+          "foreground": "#B8C3D0",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "player": {
+          "glyph": "@",
+          "foreground": "#FFFFFF",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "flag": {
+          "glyph": "!",
+          "foreground": "#FFA5A5",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "exit": {
+          "glyph": "↓",
+          "foreground": "#8FE8E2",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "bonus_exit": {
+          "glyph": "⇩",
+          "foreground": "#FFD991",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "clue": {
+          "glyph": "1",
+          "foreground": "#F8F3FF",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "fallback": {
+          "glyph": "?",
+          "foreground": "#F8F3FF",
+          "background": "#1C242C",
+          "sprite": null
+        }
+      },
+      "visuals": {
+        "pick": {
+          "glyph": "P",
+          "foreground": "#8FE8E2",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "charge": {
+          "glyph": "D",
+          "foreground": "#FFA5A5",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "survey": {
+          "glyph": "M",
+          "foreground": "#F8F3FF",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "dart": {
+          "glyph": "→",
+          "foreground": "#FFFFFF",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "blade": {
+          "glyph": "/",
+          "foreground": "#8FE8E2",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "spikes": {
+          "glyph": "^",
+          "foreground": "#FFA5A5",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "slab": {
+          "glyph": "#",
+          "foreground": "#B8C3D0",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "rubble": {
+          "glyph": "O",
+          "foreground": "#B8C3D0",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "gate": {
+          "glyph": "+",
+          "foreground": "#8FE8E2",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "webwalker": {
+          "glyph": "s",
+          "foreground": "#FFA5A5",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "burrower": {
+          "glyph": "S",
+          "foreground": "#FFA5A5",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "sentinel": {
+          "glyph": "G",
+          "foreground": "#FFA5A5",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "nugget": {
+          "glyph": "$",
+          "foreground": "#FFD991",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "crystal": {
+          "glyph": "*",
+          "foreground": "#8FE8E2",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "cache": {
+          "glyph": "▣",
+          "foreground": "#FFD991",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "first_aid": {
+          "glyph": "+",
+          "foreground": "#FFFFFF",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "supply": {
+          "glyph": "□",
+          "foreground": "#F8F3FF",
+          "background": "#1C242C",
+          "sprite": null
+        },
+        "depot": {
+          "glyph": "%",
+          "foreground": "#FFD991",
+          "background": "#1C242C",
+          "sprite": null
+        }
+      },
+      "font": null,
+      "tile_size": 44,
+      "animation_ms": {
+        "move": 100,
+        "reveal": 160,
+        "damage": 300,
+        "loot": 240,
+        "transition": 460
+      },
+      "audio": {
+        "ambient": null,
+        "cues": {}
+      }
+    }
+  },
+  "progression": {
+    "start": "foothills",
+    "levels": {
+      "foothills": {
+        "label": "Old workings",
+        "kind": "field",
+        "theme": "amber",
+        "board": {
+          "width": 28,
+          "height": 12,
+          "seed": null,
+          "start": {
+            "x": 1,
+            "y": 5
+          },
+          "exit": {
+            "x": 26,
+            "y": 6
+          },
+          "placements": []
+        },
+        "shop": null,
+        "timer_seconds": null,
+        "win_condition": null,
+        "spawns": {
+          "traps": {
+            "spikes": 38
+          },
+          "obstacles": {
+            "slab": 24,
+            "rubble": 14
+          },
+          "monsters": {
+            "burrower": 2
+          },
+          "loot": {
+            "nugget": 14,
+            "first_aid": 2,
+            "cache": 1
+          }
+        },
+        "transitions": {
+          "complete": "waystation",
+          "bonus": "salt_pocket"
+        },
+        "entry_effects": [],
+        "completion_effects": []
+      },
+      "salt_pocket": {
+        "label": "Salt pocket",
+        "kind": "bonus",
+        "theme": "vault",
+        "board": {
+          "width": 13,
+          "height": 9,
+          "seed": null,
+          "start": null,
+          "exit": null,
+          "placements": []
+        },
+        "shop": null,
+        "timer_seconds": 25,
+        "win_condition": {
+          "kind": "collect_currency",
+          "amount": 100
+        },
+        "spawns": {
+          "traps": {},
+          "obstacles": {},
+          "monsters": {},
+          "loot": {
+            "nugget": 16,
+            "crystal": 6,
+            "cache": 2
+          }
+        },
+        "transitions": {
+          "timeout": null,
+          "complete": null
+        },
+        "entry_effects": [],
+        "completion_effects": []
+      },
+      "waystation": {
+        "label": "Restock",
+        "kind": "shop",
+        "theme": "amber",
+        "board": null,
+        "shop": "depot",
+        "timer_seconds": null,
+        "win_condition": null,
+        "spawns": {
+          "traps": {},
+          "obstacles": {},
+          "monsters": {},
+          "loot": {}
+        },
+        "transitions": {
+          "complete": "cistern"
+        },
+        "entry_effects": [],
+        "completion_effects": []
+      },
+      "cistern": {
+        "label": "Flooded cistern",
+        "kind": "field",
+        "theme": "amber",
+        "board": {
+          "width": 34,
+          "height": 15,
+          "seed": null,
+          "start": {
+            "x": 1,
+            "y": 7
+          },
+          "exit": {
+            "x": 32,
+            "y": 7
+          },
+          "placements": []
+        },
+        "shop": null,
+        "timer_seconds": null,
+        "win_condition": null,
+        "spawns": {
+          "traps": {
+            "spikes": 78
+          },
+          "obstacles": {
+            "slab": 47,
+            "rubble": 20,
+            "gate": 2
+          },
+          "monsters": {
+            "webwalker": 3,
+            "burrower": 3,
+            "sentinel": 1
+          },
+          "loot": {
+            "nugget": 20,
+            "crystal": 8,
+            "cache": 2,
+            "supply": 2,
+            "blade": 1
+          }
+        },
+        "transitions": {},
+        "entry_effects": [],
+        "completion_effects": []
+      }
+    }
+  }
+}
