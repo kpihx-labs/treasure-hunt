@@ -82,19 +82,19 @@ impl<'de> de::DeserializeSeed<'de> for UniqueKeys {
     }
 }
 
-fn object(value: &Value) -> &Map<String, Value> {
+pub(crate) fn object(value: &Value) -> &Map<String, Value> {
     value.as_object().expect("checked by schema")
 }
 
-fn array(value: &Value) -> &[Value] {
+pub(crate) fn array(value: &Value) -> &[Value] {
     value.as_array().expect("checked by schema")
 }
 
-fn id(value: &Value) -> &str {
+pub(crate) fn id(value: &Value) -> &str {
     value.as_str().expect("checked by schema")
 }
 
-fn number(value: &Value) -> u64 {
+pub(crate) fn number(value: &Value) -> u64 {
     // All integer fields used here are schema-bounded and exactly representable.
     value
         .as_u64()
@@ -147,6 +147,13 @@ fn validate_links(config: &Value) -> Result<(), String> {
     }
 
     let progression = &config["progression"];
+    if let Some(cadence) = progression.get("shop_interval") {
+        reference(
+            &config["shops"],
+            &cadence["shop"],
+            "/progression/shop_interval/shop",
+        )?;
+    }
     let levels = &progression["levels"];
     let start = &progression["start"];
     reference(levels, start, "/progression/start")?;
@@ -263,7 +270,9 @@ fn validate_board(config: &Value, level: &Value, base: &str) -> Result<(), Strin
             }
         }
     }
-    if config["rules"]["safe_first_click"] == true {
+    if config["rules"]["safe_first_click"] == true
+        && config["rules"]["adventurer_movement_required"] == true
+    {
         let radius = number(&config["tuning"]["safe_start_radius"]);
         let safe_axis = |size, axis: &str| {
             if board["start"].is_null() {

@@ -2,39 +2,28 @@
 
 **Status: prototype, not installed. Do not install the binary while prototyping.**
 
-## Mandatory Phase 0 — Visual & Gameplay Research (before any design or code)
+## Phase 0 — Visual & Gameplay Research
 
-- [ ] Inspect **real screenshots and gameplay videos of Microsoft Treasure Hunt** and document its adventure mode, traps, tools, progression, tile art, palette, animations, cue/audio language, and UI polish.
-- [ ] Build a reference mood/behavior sheet (visual craft, interaction feel, level pacing) that every subsequent frontend and gameplay decision must match.
-- [ ] Do not design from a bare classic Minesweeper mental model; this is an adventure treasure hunt.
+- [x] Inspect real screenshots and gameplay videos and document the mechanics, presentation, and pacing in [the reference study](research/VISUAL_REFERENCE.md).
+- [x] Define comparison criteria for the future frontends.
 
-## Phase 1 — JSON-Driven Core Configuration
+## Phase 1 — JSON-Driven Adventure Engine
 
-- [ ] Define a versioned JSON schema covering rules, blocking/traps, tools, level progression and chaining, themes, and all tunable parameters.
-- [ ] Add strict schema validation with clear diagnostics; remove hard-coded level and theme content.
-- [ ] Keep the shared engine deterministic, UI-agnostic, and seed-reproducible.
+- [x] Validate the v1 JSON schema, catalog references, and the four bundled presets.
+- [x] Generate deterministic fields with configurable blockers, traps, monsters, loot, and ordinary and bonus stairs.
+- [x] Implement physical movement, free clicks, chording, safe starts, no-guess generation, and configurable objectives and loss rules.
+- [x] Implement hearts, shields, rebirth, charged tools, level and run inventory, recurring shops, and upgrades.
+- [x] Chain fields and shops, handle timed bonus detours, and restore the parent field on return.
+- [x] Persist replays and rankings by exact configuration fingerprint and seed.
+- [x] Exercise the four presets, feature toggles, generation, replay, combat, shops, progression, and persistence.
 
-## Phase 2 — Adventure Rules & Progression
+## Next Phase — Dual High-Craft Frontends
 
-- [ ] Implement configurable blockers and trap types with placement policies and effects.
-- [ ] Implement tool definitions, inventory, charges, and activation rules.
-- [ ] Implement level progression, unlocks, and chained/branching levels.
-- [ ] Preserve safe-first generation, deterministic seeds, and exact win/loss detection across chained levels.
-
-## Phase 3 — Dual High-Craft Frontends
-
-- [ ] **Browser graphical UI (primary, browser-first)** for cross-infra portability across any OS/machine: polished tile art, animations, mouse/touch/keyboard input, responsive layout, and theme support.
-- [ ] **High-craft terminal UI**: keep keyboard-complete play, responsive geometry, cursor-centered viewports, mouse support, and terminal restoration while adopting the adventure presentation.
-- [ ] Share state/rendering contracts so both frontends stay visually and mechanically consistent.
-
-## Phase 4 — Polish & Persistence
-
-- [ ] Audio/cue feedback, transitions, and win/loss presentation matching the researched feel.
-- [ ] Progression save data and rankings scoped to exact level/configuration identity.
-- [ ] Full test coverage for JSON configurations, chained progression, and both frontends.
-- [ ] Release packaging and installation only after prototype validation; keep the binary uninstalled until then.
+- [ ] Connect the terminal to the adventure engine, including keyboard-complete controls, viewport geometry, shop, and save/resume.
+- [ ] Build the browser frontend around the shared adventure engine, with responsive graphics, mouse, touch, and keyboard support.
+- [ ] Connect theme assets, animation, audio cues, and win/loss presentation to engine state and events.
+- [ ] Test both frontends end to end and package a release after prototype validation.
 
 ## Deferred Baseline Ideas
 
-- Consider a deterministic no-guess generator after real play confirms whether guaranteed first-click safety is sufficient.
 - Consider an optional logical hint engine that disqualifies assisted runs from rankings.

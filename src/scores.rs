@@ -141,3 +141,6 @@ mod tests {
         assert_eq!(scores.for_board("expert", 30, 16, 99).len(), 10);
     }
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod adventure;

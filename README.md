@@ -30,15 +30,15 @@ Everything is data-driven from JSON — no hard-coded adventure content:
 - **Themes**: palettes, tile art, fonts, effects, and per-level visual variations.
 - **Parameters**: dimensions, seeds, timings, limits, and tuning knobs.
 
-## Phase 0 deliverables
+## Adventure engine
 
-The visual study describes the source material and the comparison criteria for both frontends. [Visual reference](research/VISUAL_REFERENCE.md)
+The shared Rust library exposes `game::adventure::Configuration` and `Run` for validated JSON, seeded generation, actions, and replay saves. The library builds for native targets and `wasm32-unknown-unknown`. Terminal adventure integration and the browser UI are upcoming. [Configuration and engine API](config/README.md)
 
-Four versioned JSON presets are available for validation through `cargo run --locked -- --validate-config config/presets/*.json`. Gameplay integration is a later phase. [Configuration contract](config/README.md)
+Validate the four bundled presets with `cargo run --locked -- --validate-config config/presets/*.json`. The reference study records the gameplay sources and the criteria for both frontends. [Visual reference](research/VISUAL_REFERENCE.md)
 
 ## Current Baseline (v1.0.0 engine)
 
-The original native terminal engine remains the working core and quality baseline while the redesign lands:
+The current terminal commands run the classic prototype.
 
 - Beginner `9x9/10`, intermediate `16x16/40`, and expert `30x16/99` presets.
 - Arbitrary custom fields from `5x5` through `100x100`.

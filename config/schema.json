@@ -109,6 +109,21 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "shop_interval": {
+          "type": "object",
+          "required": ["every", "shop"],
+          "additionalProperties": false,
+          "properties": {
+            "every": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "shop": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
         "start": {
           "$ref": "#/$defs/id"
         },
@@ -259,6 +274,12 @@
         "hearts_enabled": {
           "type": "boolean"
         },
+        "shields_enabled": {
+          "type": "boolean"
+        },
+        "rebirth_enabled": {
+          "type": "boolean"
+        },
         "instant_death": {
           "type": "boolean"
         },
@@ -386,6 +407,26 @@
             "return"
           ]
         },
+        "ranking": {
+          "type": "object",
+          "required": ["limit", "order"],
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "order": {
+              "type": "array",
+              "items": {
+                "enum": ["currency_desc", "elapsed_asc", "turns_asc", "fields_completed_desc"]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
         "default_seed": {
           "anyOf": [
             {
@@ -459,6 +500,7 @@
                 "heal",
                 "grant_currency",
                 "grant_shield",
+                "grant_rebirth",
                 "increase_max_hearts"
               ]
             },

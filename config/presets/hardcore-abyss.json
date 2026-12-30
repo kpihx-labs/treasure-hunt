@@ -8,6 +8,8 @@
       "kind": "reach_exit"
     },
     "hearts_enabled": false,
+    "shields_enabled": true,
+    "rebirth_enabled": true,
     "instant_death": true,
     "god_mode": false,
     "traps_enabled": true,
@@ -38,6 +40,7 @@
     "flags_enabled": true,
     "allow_move_on_flags": false,
     "timer_expiry": "lose",
+    "ranking": { "limit": 10, "order": ["currency_desc", "elapsed_asc", "turns_asc"] },
     "default_seed": null
   },
   "tools": {

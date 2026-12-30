@@ -10,10 +10,17 @@ keywords = ["game", "treasure-hunt", "terminal", "tui"]
 categories = ["command-line-utilities", "games"]
 
 [dependencies]
+blake3 = "1.8.9"
+jsonschema = { version = "0.68.0", default-features = false }
+rand_chacha = { version = "0.3", default-features = false }
+rand_core = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 chrono = "0.4"
 crossterm = "0.29"
 dirs = "6"
-jsonschema = { version = "0.68.0", default-features = false }
+fs2 = "0.4.3"
 rand = "0.8"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+tempfile = "3.27.0"

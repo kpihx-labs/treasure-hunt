@@ -8,6 +8,8 @@
       "kind": "reach_exit"
     },
     "hearts_enabled": true,
+    "shields_enabled": true,
+    "rebirth_enabled": true,
     "instant_death": false,
     "god_mode": false,
     "traps_enabled": true,
@@ -38,6 +40,7 @@
     "flags_enabled": true,
     "allow_move_on_flags": false,
     "timer_expiry": "lose",
+    "ranking": { "limit": 10, "order": ["currency_desc", "elapsed_asc", "turns_asc"] },
     "default_seed": null
   },
   "tools": {
@@ -110,6 +113,23 @@
         {
           "kind": "mark_traps"
         }
+      ]
+    },
+    "clover": {
+      "enabled": true,
+      "label": "Lucky clover",
+      "visual": "clover",
+      "capacity": 3,
+      "starting_charges": 0,
+      "charges_per_use": 1,
+      "persistence": "run",
+      "target": "self",
+      "required_tags": [],
+      "range": 0,
+      "radius": 0,
+      "area": "square",
+      "effects": [
+        { "kind": "currency_multiplier", "amount": 2, "duration": "level" }
       ]
     },
     "dart": {
@@ -317,7 +337,7 @@
   "shops": {
     "depot": {
       "enabled": true,
-      "label": "Waystation counter",
+      "label": "Mummy provisions",
       "visual": "depot",
       "offers": {
         "pick": {
@@ -374,6 +394,26 @@
               "tool": "pick",
               "amount": 2
             }
+          ]
+        },
+        "amulet": {
+          "enabled": true,
+          "label": "Rebirth amulet",
+          "price": 45,
+          "stock": 1,
+          "price_step": 0,
+          "effects": [
+            { "kind": "grant_rebirth", "amount": 2 }
+          ]
+        },
+        "clover": {
+          "enabled": true,
+          "label": "Lucky clover",
+          "price": 28,
+          "stock": 2,
+          "price_step": 1,
+          "effects": [
+            { "kind": "grant_tool", "tool": "clover", "amount": 1 }
           ]
         },
         "shield": {
@@ -768,6 +808,7 @@
   },
   "progression": {
     "start": "foothills",
+    "shop_interval": { "every": 1, "shop": "depot" },
     "levels": {
       "foothills": {
         "label": "Old workings",
@@ -808,7 +849,7 @@
           }
         },
         "transitions": {
-          "complete": "waystation",
+          "complete": "cistern",
           "bonus": "salt_pocket"
         },
         "entry_effects": [],
@@ -845,26 +886,6 @@
         "transitions": {
           "timeout": null,
           "complete": null
-        },
-        "entry_effects": [],
-        "completion_effects": []
-      },
-      "waystation": {
-        "label": "Restock",
-        "kind": "shop",
-        "theme": "amber",
-        "board": null,
-        "shop": "depot",
-        "timer_seconds": null,
-        "win_condition": null,
-        "spawns": {
-          "traps": {},
-          "obstacles": {},
-          "monsters": {},
-          "loot": {}
-        },
-        "transitions": {
-          "complete": "cistern"
         },
         "entry_effects": [],
         "completion_effects": []
