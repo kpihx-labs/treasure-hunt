@@ -1,93 +1,58 @@
-# treasure-hunt
+# Treasure Hunt
 
-A high-craft treasure-hunt adventure prototype inspired by **Microsoft Treasure Hunt** — with traps, tools, level progression, and rich polish, rendered through both a high-craft terminal UI and a high-craft browser graphical UI.
+Explore seeded underground fields, read the clues, gather gold, and trade supplies before descending. The graphical browser game and the terminal adventure run the same deterministic Rust engine.
 
-> **Status: prototype.** This is an active redesign, not a released product. The binary is **not installed**; do not install it during prototype work.
+**Prototype.** Play from a local build. Leave the binary uninstalled during prototype work.
 
-## Vision
+## Play in a browser
 
-This is **not** a bare classic Minesweeper clone. The target is the feel of a polished adventure hunt: every level is a crafted treasure field with hidden dangers, blockers, collectible tools, and chained progression that rewards planning and discovery. Presentation matters as much as rules: tile art, palette, animation, audio/cue language, transitions, and feedback should feel deliberate and cohesive.
+Install the Rust WebAssembly target and the matching build tool once.
 
-## Mandatory Research Before Design or Implementation
-
-Every future agent working on visuals, gameplay, or progression must first **inspect real screenshots and gameplay videos of Microsoft Treasure Hunt** to match its visual craft and feel. Study its adventure mode, trap and tool presentation, progression pacing, tile readability, and polish before writing designs or code. Do not substitute assumptions from classic grid games.
-
-## Dual Frontend (Browser-First Portability)
-
-- **Browser graphical UI** — primary frontend for cross-infra portability: runs on any OS or machine with a browser, with full graphics, animation, mouse/touch/keyboard input, and responsive layout.
-- **Terminal UI** — first-class high-craft native experience: responsive geometry, keyboard-complete control, mouse support, and clean terminal restoration.
-
-Both frontends share one deterministic, UI-agnostic core engine so rules and progression stay identical everywhere.
-
-## 100% JSON Customization
-
-Everything is data-driven from JSON — no hard-coded adventure content:
-
-- **Rules**: field generation, safe starts, win/loss conditions, reveals, chording, and scoring.
-- **Blocking & traps**: obstacle patterns, trap types, densities, placement policies, and effects.
-- **Tools**: tool definitions, inventory, costs, charges, and behavior.
-- **Progression & chaining**: level sequences, unlocks, difficulty curves, branching/chained levels, and rewards.
-- **Themes**: palettes, tile art, fonts, effects, and per-level visual variations.
-- **Parameters**: dimensions, seeds, timings, limits, and tuning knobs.
-
-## Adventure engine
-
-The shared Rust library exposes `game::adventure::Configuration` and `Run` for validated JSON, seeded generation, actions, and replay saves. The library builds for native targets and `wasm32-unknown-unknown`. Terminal adventure integration and the browser UI are upcoming. [Configuration and engine API](config/README.md)
-
-Validate the four bundled presets with `cargo run --locked -- --validate-config config/presets/*.json`. The reference study records the gameplay sources and the criteria for both frontends. [Visual reference](research/VISUAL_REFERENCE.md)
-
-## Current Baseline (v1.0.0 engine)
-
-The current terminal commands run the classic prototype.
-
-- Beginner `9x9/10`, intermediate `16x16/40`, and expert `30x16/99` presets.
-- Arbitrary custom fields from `5x5` through `100x100`.
-- Guaranteed-safe 3x3 first-click zone, iterative flood fill, and chording on revealed numbers.
-- Keyboard and mouse input with terminal state restored on every normal exit.
-- Responsive cells and automatic panning around the cursor.
-- Frozen win/loss board with explicit replay, scores, and quit actions.
-- Persistent top-ten times per exact field configuration.
-- Deterministic seeds for reproducible boards and debugging.
-
-### Current terminal commands (baseline only)
-
-```bash
-treasure-hunt
-treasure-hunt --difficulty beginner
-treasure-hunt --difficulty expert
-treasure-hunt --difficulty custom --width 40 --height 20 --mines 130
-treasure-hunt --difficulty expert --seed 42
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked wasm-bindgen-cli --version 0.2.130
+make serve
 ```
 
-| Action | Keyboard | Mouse |
+Open [localhost:8000](http://127.0.0.1:8000). For static hosting, run `make web` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
+
+| Action | Mouse or touch | Keyboard with map focus |
 |---|---|---|
-| Move | Arrows or `hjkl` | Move pointer over a cell |
-| Reveal / chord | `Space` or `Enter` | Left click |
-| Flag / unflag | `F` | Right click |
-| Best times | `S` | — |
-| Help | `?` | — |
-| Restart | `R` | — |
-| Quit / close overlay | `Q` or `Esc` | — |
+| Explore | Click or tap. In movement mode, distant targets are reached via explored routes. | Arrows or WASD to move. In free-click mode, aim with arrows and reveal with Enter. |
+| Aim without moving | Hover or choose a tool and tap its target | Shift + arrows |
+| Use a tool | Select it in the belt and select a target | 1–9, aim, Enter |
+| Mark a suspected trap | Right-click, or enable Flag mode and tap | F |
+| Chord an open clue | Middle-click | C |
+| Cancel targeting | Select the same tool again | Esc |
 
-Baseline scores live under the platform data directory at `treasure-hunt/scores.json`, normally `$HOME/.local/share/treasure-hunt/scores.json` on Linux. Only completed fields are ranked.
+The HUD tracks hearts, shields, gold, tools and the clock. Sound effects use Web Audio with a persistent mute toggle. The map follows the explorer and supports manual scrolling and reduced motion.
 
-## Roadmap
+### Customizer Live
 
-See `TODO.md` for the phased implementation plan and `CONTRACT.md` for the target behavior contract.
+Choose a preset or edit the rules, hearts, per-floor dimensions and spawn counts, and individual tools. Use the full JSON editor for layouts, transitions, effects, and themes. Rule changes take effect after validation and replay of the current actions with the new configuration. For edits that make a previous action illegal, **Apply & start fresh** starts a new expedition with the candidate settings and seed. The active game is preserved while an edit is invalid.
 
-## Quality gate
+**Export JSON + seed** keeps the exact config text and a decimal string for the full unsigned 64-bit seed. Import accepts that bundle or a plain config JSON file. The terminal also accepts the exported bundle directly.
 
-```bash
-make check
-~/.agents/skills/k-agy/scripts/test-guard.sh cargo test
+## Play in a terminal
+
+```sh
+cargo run --locked -- --adventure config/presets/adventure-classic.json --seed 42
+cargo run --locked -- --adventure treasure-hunt-config.json
+cargo run --locked -- --adventure config/presets/adventure-classic.json --seed 42 --resume
 ```
 
-This runs formatting, Clippy with warnings denied, all tests, a locked release build, and CLI smoke tests. Push `main` to GitLab first, then GitHub.
+The adventure TUI supports viewport scrolling around the target, keyboard and mouse exploration, tools, shop purchases, and timed fields. Arrows move, Shift + arrows aim, Enter activates the target, F marks it, C chords, S saves, and Q quits. Choose shop offers with arrows and Enter, then continue with Esc. Saves are scoped by the exact config fingerprint and seed under the platform data directory. The original terminal mode remains available via `cargo run --locked -- --difficulty beginner`.
 
-## References
+## Verify
 
-The ignored `refs/` workspace contains read-only research clones used for historical behavior and modern engine precedents. No source code from those projects is copied here; this implementation is original.
+```sh
+make check
+```
+
+The gate checks formatting, native and WebAssembly Clippy, tests under the test guard, a locked release build, and the CLI and preset smoke tests. Publish `main` to GitLab first, then GitHub.
+
+[Configuration and engine API](config/README.md) · [Visual references](research/VISUAL_REFERENCE.md) · [Chromium comparison and reproduction](research/VISUAL_PROOF.md) · [Roadmap](TODO.md)
 
 ## License
 
-Business Source License 1.1. Personal, noncommercial, teaching, and academic production use is granted; the project converts to `AGPL-3.0-only` on 2030-11-05.
+Business Source License 1.1. Personal, noncommercial, teaching, and academic production use is granted. The project converts to AGPL-3.0-only on 2030-11-05.

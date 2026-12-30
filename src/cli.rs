@@ -2,6 +2,11 @@ use crate::game::GameConfig;
 
 pub enum Action {
     Run(GameConfig),
+    Adventure {
+        path: String,
+        seed: Option<u64>,
+        resume: bool,
+    },
     Print(String),
     ValidateConfig(Vec<String>),
 }
@@ -15,6 +20,21 @@ pub fn parse(args: impl Iterator<Item = String>) -> Result<Action, String> {
             return Err("--validate-config requires at least one path".into());
         }
         return Ok(Action::ValidateConfig(paths));
+    }
+
+    if args.peek().is_some_and(|arg| arg == "--adventure") {
+        args.next();
+        let path = value(&mut args, "--adventure")?;
+        let mut seed = None;
+        let mut resume = false;
+        while let Some(arg) = args.next() {
+            match arg.as_str() {
+                "--seed" => seed = Some(number(&mut args, &arg)?),
+                "--resume" => resume = true,
+                _ => return Err(format!("unknown adventure option: {arg}")),
+            }
+        }
+        return Ok(Action::Adventure { path, seed, resume });
     }
 
     let mut difficulty = "intermediate".to_string();
@@ -76,7 +96,7 @@ fn number<T: std::str::FromStr>(
 
 pub fn help() -> String {
     format!(
-        "treasure-hunt {}\nA fast, responsive treasure-hunt prototype for the terminal.\n\nUSAGE:\n  treasure-hunt [OPTIONS]\n\nOPTIONS:\n  -d, --difficulty <LEVEL>  beginner, intermediate, expert, or custom [default: intermediate]\n      --width <COLUMNS>      Custom board width (5..=100)\n      --height <ROWS>        Custom board height (5..=100)\n      --mines <COUNT>        Custom mine count\n      --seed <NUMBER>        Reproducible board seed\n      --validate-config <PATH>...  Validate adventure JSON configurations\n  -h, --help                 Print help\n  -V, --version              Print version\n\nEXAMPLES:\n  treasure-hunt -d beginner\n  treasure-hunt -d expert\n  treasure-hunt -d custom --width 40 --height 20 --mines 130",
+        "treasure-hunt {}\nA fast, responsive treasure-hunt prototype for the terminal.\n\nUSAGE:\n  treasure-hunt [OPTIONS]\n\nOPTIONS:\n  -d, --difficulty <LEVEL>  beginner, intermediate, expert, or custom [default: intermediate]\n      --width <COLUMNS>      Custom board width (5..=100)\n      --height <ROWS>        Custom board height (5..=100)\n      --mines <COUNT>        Custom mine count\n      --seed <NUMBER>        Reproducible board seed\n      --adventure <PATH> [--seed <NUMBER>] [--resume]  Play adventure JSON or a browser export\n      --validate-config <PATH>...  Validate adventure JSON configurations\n  -h, --help                 Print help\n  -V, --version              Print version\n\nEXAMPLES:\n  treasure-hunt -d beginner\n  treasure-hunt -d expert\n  treasure-hunt -d custom --width 40 --height 20 --mines 130",
         env!("CARGO_PKG_VERSION")
     )
 }

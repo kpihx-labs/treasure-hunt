@@ -17,12 +17,20 @@
 - [x] Persist replays and rankings by exact configuration fingerprint and seed.
 - [x] Exercise the four presets, feature toggles, generation, replay, combat, shops, progression, and persistence.
 
-## Next Phase — Dual High-Craft Frontends
+## Phase 2 — Shared Engine Frontends
 
-- [ ] Connect the terminal to the adventure engine, including keyboard-complete controls, viewport geometry, shop, and save/resume.
-- [ ] Build the browser frontend around the shared adventure engine, with responsive graphics, mouse, touch, and keyboard support.
-- [ ] Connect theme assets, animation, audio cues, and win/loss presentation to engine state and events.
-- [ ] Test both frontends end to end and package a release after prototype validation.
+- [x] Connect the terminal to the adventure engine with keyboard controls, pointer targeting, shop, and save/resume.
+- [x] Build the static WebAssembly browser game with responsive Canvas graphics, mouse, touch and keyboard controls.
+- [x] Illustrate the terrain, explorer, creatures, gear and trading post. Add tool particles, sound effects and a persistent mute control.
+- [x] Apply preset and rule changes from Customizer Live, with editable JSON, validation and portable config/seed bundles.
+- [x] Verify the expedition and mobile flag controls in Chromium. Record the comparison in [the visual proof](research/VISUAL_PROOF.md).
+
+## Prototype Follow-up
+
+- [ ] Verify on physical touch devices and across Firefox and Safari.
+- [ ] Extend the proof to timed bonus entry, expiry and return, and to independent ambient and effect volume controls.
+- [ ] Add browser session save/resume and the rankings screen.
+- [ ] Package a release after prototype validation.
 
 ## Deferred Baseline Ideas
 

@@ -1,6 +1,6 @@
 # Configuration et moteur aventure
 
-`schema.json` définit le contrat v1 partagé par les futures interfaces. La commande suivante valide les documents JSON avec le schéma embarqué puis contrôle leurs références et leur cohérence. Le moteur aventure charge ces documents via son API Rust. Les commandes de jeu du terminal utilisent encore le prototype classique.
+`schema.json` définit le contrat v1 partagé par les futures interfaces. La commande suivante valide les documents JSON avec le schéma embarqué puis contrôle leurs références et leur cohérence. Le navigateur et la commande terminal `--adventure` chargent ces documents via le même moteur Rust.
 
 ```sh
 cargo run --locked -- --validate-config config/presets/*.json
@@ -37,7 +37,7 @@ Chaque entrée des catalogues de jeu et chaque offre de boutique possède aussi 
 
 - `progression.start` nomme le point d'entrée. Chaque étage choisit son thème, son plateau et ses effectifs. Les coordonnées commencent à zéro. En mouvement physique, la case de départ est déjà ouverte et centre la zone sûre. Un départ fixe est requis si le plan contient des pièges fixes et active la zone sûre. En clic libre, le premier clic détermine la zone sûre. Les pièges fixes qui l'occupent sont déplacés à l'extérieur en conservant leurs effectifs. Un outil de terrain attend ce premier clic.
 - `win_condition: null` au niveau de l'étage hérite de l'objectif global. `complete` enchaîne à la satisfaction de l'objectif. En l'absence de transition `complete`, sa satisfaction termine un étage normal. `exit` permet un passage à la sortie indépendamment de l'objectif. Si la sortie est elle-même l'objectif, `exit` prévaut lorsqu'elle est présente. `bonus` crée un détour optionnel. Un bonus qui se termine avec une destination à `null` revient à son point d'entrée. Les transitions explicites `timeout` ont priorité sur `tuning.timer_expiry`. Un retour sans entrée mémorisée termine la partie en échec.
-- Les métadonnées graphiques décrivent palettes, glyphes, ressources relatives, durées et événements audio. Les visuels absents de la table d'un thème utilisent sa tuile `fallback`. Les presets fournissent des glyphes et des couleurs. Les sprites, polices et sons restent optionnels. Les chemins de ressources désignent des fichiers du futur paquet de thème et leur syntaxe est validée localement.
+- Les métadonnées graphiques décrivent palettes, glyphes, ressources relatives, durées et événements audio. Les visuels absents de la table d'un thème utilisent sa tuile `fallback`. Les presets fournissent des glyphes et des couleurs. Les sprites, polices et sons restent optionnels. Le navigateur résout les chemins de sprites et de sons relativement à la page. Pour un thème personnalisé, placer les ressources avec la distribution statique en conservant les chemins du JSON.
 - Le schéma refuse les champs inconnus, les types erronés et les versions autres que 1. Le validateur Rust refuse aussi les clés dupliquées, les références cassées, les coordonnées hors limites, les collisions de placement et les étages inaccessibles. Il vérifie la place disponible pour les objets et les zones sûres, sans lancer la génération. `$schema` est une indication optionnelle pour l'éditeur et les presets l'utilisent pour retrouver le schéma dans le dépôt.
 
 ## Économie et progression

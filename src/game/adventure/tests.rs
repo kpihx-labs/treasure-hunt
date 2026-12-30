@@ -866,3 +866,26 @@ fn protections_can_be_disabled_independently_of_hearts() {
     explore(&mut game, point(2, 0));
     assert_eq!(game.view().status, Status::Lost);
 }
+
+#[test]
+fn live_reconfiguration_replays_moves_without_a_disabled_timer() {
+    let mut previous = run(ADVENTURE);
+    let at = previous.view().board.unwrap().adventurer;
+    explore(&mut previous, at);
+    time(&mut previous, 2350).unwrap();
+    let mut doc = document(ADVENTURE);
+    doc["rules"]["timer_enabled"] = json!(false);
+    let config = Configuration::from_json(&doc.to_string()).unwrap();
+    let next = previous
+        .reconfigure(&config, previous.scope().seed)
+        .unwrap();
+
+    assert_eq!(next.view().elapsed_ms, None);
+    assert_eq!(next.view().turns, previous.view().turns);
+    assert_eq!(next.view().board, previous.view().board);
+    assert_eq!(previous.view().elapsed_ms, Some(2350));
+    assert_eq!(
+        config.restore(&next.save_json().unwrap()).unwrap().view(),
+        next.view()
+    );
+}

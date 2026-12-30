@@ -343,6 +343,21 @@ impl Run {
         Ok(run)
     }
 
+    /// Rebuild the expedition under a candidate configuration. A failed
+    /// replay leaves the original run intact.
+    pub fn reconfigure(&self, config: &Configuration, seed: u64) -> Result<Self, Error> {
+        let mut candidate = config.start(Some(seed))?;
+        for (index, action) in self.actions.iter().enumerate() {
+            if matches!(action, Action::AdvanceTime { .. }) && !config.rule("timer_enabled") {
+                continue;
+            }
+            candidate.apply(action.clone()).map_err(|error| {
+                Error::Save(format!("Action {} cannot be replayed: {error}", index + 1))
+            })?;
+        }
+        Ok(candidate)
+    }
+
     pub fn scope(&self) -> &Scope {
         &self.scope
     }

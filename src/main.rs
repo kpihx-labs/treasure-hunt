@@ -8,6 +8,12 @@ fn main() {
                 std::process::exit(1);
             }
         }
+        Ok(cli::Action::Adventure { path, seed, resume }) => {
+            if let Err(error) = treasure_hunt::ui::expedition::run(&path, seed, resume) {
+                eprintln!("treasure-hunt: {error}");
+                std::process::exit(1);
+            }
+        }
         Ok(cli::Action::ValidateConfig(paths)) => {
             let mut failed = false;
             for path in paths {

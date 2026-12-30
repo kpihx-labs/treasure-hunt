@@ -40,8 +40,9 @@ struct TerminalGuard;
 impl TerminalGuard {
     fn enter(stdout: &mut Stdout) -> std::io::Result<Self> {
         terminal::enable_raw_mode()?;
+        let guard = Self;
         execute!(stdout, EnterAlternateScreen, EnableMouseCapture, Hide)?;
-        Ok(Self)
+        Ok(guard)
     }
 }
 
@@ -480,3 +481,5 @@ mod tests {
         assert_eq!(center("MINES", 11).chars().count(), 11);
     }
 }
+
+pub mod expedition;

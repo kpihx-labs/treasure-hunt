@@ -7,6 +7,8 @@ TEST_GUARD ?= $(HOME)/.agents/skills/k-agy/scripts/test-guard.sh
 help:
 	@printf '%s\n' \
 	  'make check       Format, lint, test, release-build, and smoke-test' \
+	  'make web         Build the static browser frontend into target/web' \
+	  'make serve       Build and serve the frontend on localhost:8000' \
 	  'make install     Install the native treasure-hunt binary through Cargo' \
 	  'make push        Push main to GitLab first, then GitHub' \
 	  'make tag         Create the current version tag' \
@@ -16,6 +18,7 @@ help:
 check:
 	cargo fmt --check
 	cargo clippy --all-targets --all-features -- -D warnings
+	cargo clippy --locked --lib --target wasm32-unknown-unknown -- -D warnings
 	"$(TEST_GUARD)" cargo test --all-targets --all-features
 	cargo build --release --locked
 	cargo run --locked -- --help
@@ -37,3 +40,10 @@ push-tags:
 	git push github "refs/tags/$(TAG)"
 
 release: check push tag push-tags
+
+.PHONY: web serve
+web:
+	./scripts/build-web.sh
+
+serve: web
+	python3 -m http.server 8000 --bind 127.0.0.1 --directory target/web

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a19">
+  <title>Treasure Hunt</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">✦</span> TREASURE HUNT</a>
+    <div class="top-actions">
+      <button id="sound" aria-pressed="false">Sound on</button>
+      <button id="open-custom" aria-haspopup="dialog">Customizer Live</button>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <p id="preset-label" class="eyebrow"></p>
+        <h1 id="level">Treasure Hunt</h1>
+      </div>
+      <div class="hero-right">
+        <span id="seed-label"></span>
+        <button id="restart">New expedition</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="game" aria-label="Expedition">
+        <div class="board-head">
+          <span><i class="lamp"></i> <strong id="stage">Loading expedition</strong></span>
+          <span id="board-size"></span>
+        </div>
+        <div class="viewport" id="viewport" tabindex="0" role="application" aria-label="Excavation map" aria-describedby="controls">
+          <div id="surface"><canvas id="board" aria-hidden="true"></canvas></div>
+        </div>
+        <div class="under-map">
+          <p id="notice" role="status">Preparing the expedition…</p>
+          <button id="flag" aria-pressed="false">⚑ Flag mode</button>
+        </div>
+      </section>
+      <aside class="ledger" aria-label="Expedition supplies">
+        <section>
+          <h2>Expedition</h2>
+          <div id="stats"></div>
+        </section>
+        <section>
+          <h2>Tool belt</h2>
+          <div id="tools"></div>
+        </section>
+      </aside>
+    </div>
+    <footer id="controls">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move</span>
+      <span><kbd>Shift</kbd> + arrows Aim</span>
+      <span><kbd>Enter</kbd> Use target</span>
+      <span><kbd>F</kbd> Flag target</span>
+      <span><kbd>C</kbd> Chord</span>
+      <span><kbd>Esc</kbd> Cancel tool</span>
+    </footer>
+  </main>
+
+  <dialog id="shop" class="shop" aria-labelledby="shop-title">
+    <div class="shop-header">
+      <canvas id="merchant" width="240" height="240" aria-hidden="true"></canvas>
+      <div><p class="eyebrow">Trading post</p><h2 id="shop-title"></h2><p id="balance"></p></div>
+    </div>
+    <div id="offers"></div>
+    <div class="dialog-foot"><p id="shop-notice" role="status"></p><div class="top-actions"><button id="shop-custom">Edit rules</button><button id="leave" class="primary">Continue expedition →</button></div></div>
+  </dialog>
+
+  <dialog id="custom" class="custom" aria-labelledby="custom-title">
+    <div class="dialog-head">
+      <div><h2 id="custom-title">Customizer Live</h2><p>Changes apply as you edit when the current expedition can be replayed.</p></div>
+      <button id="close-custom" aria-label="Close customizer">✕</button>
+    </div>
+    <div class="custom-content">
+      <div class="custom-top">
+        <label>Preset<select id="preset"><option value="">Custom</option></select></label>
+        <label>Seed<input id="seed" inputmode="numeric" pattern="[0-9]+"></label>
+      </div>
+      <div class="transfer">
+        <label class="button" for="import-config">Import JSON</label>
+        <input id="import-config" class="sr-only" type="file" accept=".json,application/json">
+        <button id="export-config">Export JSON + seed</button>
+      </div>
+      <div id="config-fields"></div>
+      <details class="config-editor">
+        <summary>Full JSON configuration</summary>
+        <label class="sr-only" for="json">JSON configuration</label>
+        <textarea id="json" spellcheck="false" rows="12"></textarea>
+        <button id="apply-json">Apply JSON</button>
+      </details>
+    </div>
+    <div class="dialog-foot"><p id="config-notice" role="status"></p><button class="primary" id="apply-fresh">Apply &amp; start fresh</button></div>
+  </dialog>
+</body>
+</html>
