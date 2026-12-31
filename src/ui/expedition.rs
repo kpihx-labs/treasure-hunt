@@ -1,18 +1,16 @@
 //! Terminal adapter for the same adventure views and actions as the browser.
-use super::{TerminalGuard, truncate};
+use super::{Frame, Screen, TerminalGuard};
 use crate::game::adventure::{Action, Configuration, Feature, Point, Run, Stair, Status};
 use crate::scores::adventure::Store;
 use crossterm::{
-    cursor::MoveTo,
     event::{
         self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEventKind,
     },
-    queue,
-    style::{Color, Print, ResetColor, SetBackgroundColor, SetForegroundColor},
-    terminal::{self, Clear, ClearType},
+    style::{Color, Stylize},
+    terminal,
 };
 use serde_json::Value;
-use std::io::{self, Write};
+use std::io;
 use std::time::{Duration, Instant};
 
 pub fn run(path: &str, seed: Option<u64>, resume: bool) -> io::Result<()> {
@@ -67,48 +65,66 @@ pub fn run(path: &str, seed: Option<u64>, resume: bool) -> io::Result<()> {
     };
     let mut out = io::stdout();
     let _guard = TerminalGuard::enter(&mut out)?;
+    let mut screen = Screen::default();
+    let interval = Duration::from_secs(1);
     let mut tick = Instant::now();
+    let mut timed = false;
+    let mut dirty = true;
     loop {
-        expedition.draw(&mut out)?;
-        if event::poll(Duration::from_millis(100))? {
-            match event::read()? {
-                Event::Key(key) if key.kind != KeyEventKind::Release => {
-                    if !expedition.keyboard(key) {
-                        break;
-                    }
-                }
-                Event::Mouse(mouse) if mouse.row >= 3 && mouse.column >= 1 => {
-                    let x = (mouse.column - 1) / 2;
-                    let y = mouse.row - 3;
-                    if x < expedition.visible.0
-                        && y < expedition.visible.1
-                        && expedition.run.view().shop.is_none()
-                    {
-                        expedition.aim = Point {
-                            x: expedition.origin.x + x,
-                            y: expedition.origin.y + y,
-                        };
-                        match mouse.kind {
-                            MouseEventKind::Down(MouseButton::Left) => expedition.activate(),
-                            MouseEventKind::Down(MouseButton::Right) => {
-                                expedition.apply(Action::Flag { at: expedition.aim })
-                            }
-                            _ => {}
-                        }
-                    }
-                }
-                _ => {}
-            }
-        }
-        let elapsed = tick.elapsed();
-        if elapsed >= Duration::from_secs(1) {
+        if timed && tick.elapsed() >= interval {
+            expedition.apply(Action::AdvanceTime {
+                milliseconds: tick.elapsed().as_millis() as u64,
+            });
             tick = Instant::now();
-            let view = expedition.run.view();
-            if view.elapsed_ms.is_some() && view.shop.is_none() && view.status == Status::Playing {
-                expedition.apply(Action::AdvanceTime {
-                    milliseconds: elapsed.as_millis() as u64,
-                });
+            dirty = true;
+        }
+        if dirty {
+            let (frame, running) = expedition.draw()?;
+            if !timed && running {
+                tick = Instant::now();
             }
+            timed = running;
+            screen.present(&mut out, frame)?;
+            dirty = false;
+        }
+        if timed && !event::poll(interval.saturating_sub(tick.elapsed()))? {
+            continue;
+        }
+        match event::read()? {
+            Event::Resize(..) => {
+                screen.invalidate();
+                dirty = true;
+            }
+            Event::Key(key) if key.kind != KeyEventKind::Release => {
+                if !expedition.keyboard(key) {
+                    break;
+                }
+                dirty = true;
+            }
+            Event::Mouse(mouse) if mouse.row >= 3 && mouse.column >= 1 => {
+                let x = (mouse.column - 1) / 2;
+                let y = mouse.row - 3;
+                if x < expedition.visible.0 && y < expedition.visible.1 {
+                    let at = Point {
+                        x: expedition.origin.x + x,
+                        y: expedition.origin.y + y,
+                    };
+                    dirty = at != expedition.aim;
+                    expedition.aim = at;
+                    match mouse.kind {
+                        MouseEventKind::Down(MouseButton::Left) => {
+                            expedition.activate();
+                            dirty = true;
+                        }
+                        MouseEventKind::Down(MouseButton::Right) => {
+                            expedition.apply(Action::Flag { at });
+                            dirty = true;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            _ => {}
         }
     }
     Ok(())
@@ -277,32 +293,18 @@ impl Expedition {
         );
     }
 
-    fn draw(&mut self, out: &mut io::Stdout) -> io::Result<()> {
+    fn draw(&mut self) -> io::Result<(Frame, bool)> {
         let (width, height) = terminal::size()?;
         let view = self.run.view();
         let theme = &self.config.document()["themes"][view.theme];
-        let line = |out: &mut io::Stdout, y, text: &str| {
-            if y < height {
-                queue!(
-                    out,
-                    MoveTo(1, y),
-                    Print(truncate(text, width.saturating_sub(2) as usize))
-                )?;
-            }
-            Ok::<_, io::Error>(())
-        };
-        queue!(
-            out,
-            ResetColor,
-            Clear(ClearType::All),
-            SetForegroundColor(Color::Yellow)
-        )?;
-        line(
-            out,
+        let mut frame = Frame::new((width, height));
+        let line = |frame: &mut Frame, y, text: &str| frame.put(1, y, text, *"".white().style());
+        frame.put(
+            1,
             0,
             &format!("TREASURE HUNT  /  {}", self.label(view.level)),
-        )?;
-        queue!(out, SetForegroundColor(Color::White))?;
+            *"".yellow().style(),
+        );
         let time = view
             .remaining_ms
             .map(|ms| format!("   {}s left", ms.div_ceil(1000)))
@@ -312,7 +314,7 @@ impl Expedition {
             .map(|hp| format!("   Hearts {hp}/{}", view.max_hearts.unwrap_or(hp)))
             .unwrap_or_default();
         line(
-            out,
+            &mut frame,
             1,
             &format!(
                 "Floor {}   Gold {}{hearts}{time}   Seed {}",
@@ -320,14 +322,14 @@ impl Expedition {
                 view.currency,
                 view.scope.seed
             ),
-        )?;
+        );
 
         if let Some(shop) = view.shop {
             self.visible = (0, 0);
             let label = self.config.document()["shops"][shop]["label"]
                 .as_str()
                 .unwrap_or(shop);
-            line(out, 3, label)?;
+            line(&mut frame, 3, label);
             let rows = usize::from(height.saturating_sub(7));
             let start = self.offer.saturating_sub(rows.saturating_sub(1));
             for (row, offer) in view.offers.iter().enumerate().skip(start).take(rows) {
@@ -336,19 +338,19 @@ impl Expedition {
                     .remaining
                     .map_or_else(|| "∞".into(), |n| n.to_string());
                 line(
-                    out,
+                    &mut frame,
                     4 + (row - start) as u16,
                     &format!(
                         "{marker} {} · {} gold · {stock} in stock",
                         offer.label, offer.price
                     ),
-                )?;
+                );
             }
             line(
-                out,
+                &mut frame,
                 height.saturating_sub(1),
                 "↑↓ select  Enter buy  Esc continue  S save  Q quit",
-            )?;
+            );
         } else if let Some(board) = view.board {
             let cols = (width.saturating_sub(2) / 2).min(board.width);
             let rows = height.saturating_sub(7).min(board.height);
@@ -357,7 +359,6 @@ impl Expedition {
             self.origin = Point { x: left, y: top };
             self.visible = (cols, rows);
             for y in 0..rows {
-                queue!(out, MoveTo(1, y + 3))?;
                 for x in 0..cols {
                     let at = Point {
                         x: left + x,
@@ -428,14 +429,13 @@ impl Expedition {
                     } else {
                         color(&visual["foreground"], Color::White)
                     };
-                    queue!(
-                        out,
-                        SetBackgroundColor(bg),
-                        SetForegroundColor(fg),
-                        Print(format!("{glyph} "))
-                    )?;
+                    frame.put(
+                        1 + x * 2,
+                        y + 3,
+                        &format!("{glyph} "),
+                        *"".with(fg).on(bg).style(),
+                    );
                 }
-                queue!(out, ResetColor)?;
             }
             let tools = view
                 .tools
@@ -457,15 +457,18 @@ impl Expedition {
                 })
                 .collect::<Vec<_>>()
                 .join("  ");
-            line(out, height.saturating_sub(3), &tools)?;
+            line(&mut frame, height.saturating_sub(3), &tools);
             line(
-                out,
+                &mut frame,
                 height.saturating_sub(1),
                 "Arrows move  Shift+arrows aim  Enter use  F flag  C chord  S save  Q quit",
-            )?;
+            );
         }
-        line(out, height.saturating_sub(2), &self.notice)?;
-        out.flush()
+        line(&mut frame, height.saturating_sub(2), &self.notice);
+        Ok((
+            frame,
+            view.elapsed_ms.is_some() && view.shop.is_none() && view.status == Status::Playing,
+        ))
     }
 }
 

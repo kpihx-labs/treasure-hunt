@@ -528,7 +528,10 @@ impl Board {
         }
         let origin = self.point(self.adventurer);
         let target = self.point(i);
-        if u64::from(square_distance(origin, target)) > number(config.tuning("sight_radius")) {
+        let radius = number(config.tuning("sight_radius"));
+        let dx = u64::from(origin.x.abs_diff(target.x));
+        let dy = u64::from(origin.y.abs_diff(target.y));
+        if dx * dx + dy * dy > radius * radius {
             return false;
         }
         let (mut x, mut y) = (i32::from(origin.x), i32::from(origin.y));

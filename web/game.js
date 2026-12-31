@@ -29,6 +29,7 @@ const format = new Intl.NumberFormat().format;
 const presets = {};
 let config, activeSource, view, panel, selected, aim, hover, motion, flagMode = false;
 let bursts = [], frame = 0;
+let facing = [1,0];
 let beltKey = '', shopKey = '', clock = performance.now();
 
 function node(tag,text,className) {
@@ -70,6 +71,8 @@ function play(action, quiet = false) {
     const moved = next.board && old.board && !same(next.board.adventurer,old.board.adventurer);
     const now = performance.now();
     if (moved && !transition) {
+      facing = [next.board.adventurer.x-old.board.adventurer.x,
+        next.board.adventurer.y-old.board.adventurer.y];
       motion = {from:old.board.adventurer,to:next.board.adventurer,start:now};
       aim = next.board.adventurer;
     }
@@ -198,6 +201,7 @@ function selectTool(id) {
     return;
   }
   viewport.focus({preventScroll:true});
+  hover = null;
   if (tool.target === 'self') {
     play({action:'use_tool',tool:id,at:null});
     return;
@@ -261,6 +265,7 @@ function sync(next, reset = false, timerOnly = false) {
   $('seed-label').textContent = `Seed ${view.scope.seed}`;
   if (reset) {
     motion = hover = selected = null;
+    facing = [1,0];
     aim = view.board?.adventurer;
     beltKey = shopKey = '';
     announce(defaultNotice());
@@ -292,7 +297,7 @@ function index(point,board = view.board) { return point.y*board.width+point.x; }
 function cell(point) { return view.board.cells[index(point)]; }
 function inBounds(point) {
   const board = view?.board;
-  return board && point.x >= 0 && point.y >= 0 && point.x < board.width && point.y < board.height;
+  return board && point && point.x >= 0 && point.y >= 0 && point.x < board.width && point.y < board.height;
 }
 
 function describe(point) {
@@ -315,7 +320,7 @@ function follow(point) {
 }
 
 const directions = [[0,-1],[1,0],[0,1],[-1,0]];
-function route(goal) {
+function route(goal, preview = false) {
   const board = view.board, start = board.adventurer;
   if (same(goal,start)) return [goal];
   const deltas = config.tuning.move_neighbors === 8
@@ -327,14 +332,16 @@ function route(goal) {
     for (const [dx,dy] of deltas) {
       const next = {x:point.x+dx,y:point.y+dy};
       if (!inBounds(next) || parents.has(index(next))) continue;
+      const c = cell(next), f = c.feature;
+      if ((!same(next,goal) || preview) && ((c.flagged && !config.tuning.allow_move_on_flags) ||
+          ((f?.kind === 'obstacle' || f?.kind === 'monster') &&
+            config[catalog[f.kind]][f.id].blocks_movement))) continue;
       if (same(next,goal)) {
         const path = [goal];
         for (let p = point; !same(p,start); p = parents.get(index(p))) path.push(p);
         return path.reverse();
       }
-      const c = cell(next), f = c.feature;
       if (!c.revealed || c.flagged || ['trap','monster','stair'].includes(f?.kind)) continue;
-      if (f?.kind === 'obstacle' && config.obstacles[f.id].blocks_movement) continue;
       parents.set(index(next),point);
       queue.push(next);
     }
@@ -425,11 +432,13 @@ document.addEventListener('keydown', event => {
     const origin = targeting ? aim ?? view.board.adventurer : view.board.adventurer;
     const at = {x:origin.x+delta[0],y:origin.y+delta[1]};
     if (!inBounds(at)) return;
+    hover = null;
     if (targeting) {
       aim = at;
-      hover = null;
       follow(at);
-      announce(describe(at));
+      const description = describe(at);
+      viewport.setAttribute('aria-label',`Excavation map. ${description}`);
+      announce(description);
       schedule();
     } else play({action:'explore',at});
     return;
@@ -495,10 +504,62 @@ function schedule() {
   if (!frame) frame = requestAnimationFrame(paint);
 }
 
+function targetInReach(at, tool) {
+  const {board} = view, c = cell(at), f = c.feature;
+  const dx = Math.abs(at.x-board.adventurer.x), dy = Math.abs(at.y-board.adventurer.y);
+  if (board.awaiting_first_reveal || !c.visible ||
+      (config.rules.adventurer_movement_required && Math.max(dx,dy) > tool.range)) return false;
+  if (tool.target === 'monster' && f?.kind !== 'monster') return false;
+  if (tool.target === 'obstacle' && f?.kind !== 'obstacle') return false;
+  return !f || f.kind === 'stair' ||
+    tool.required_tags.every(tag => config[catalog[f.kind]][f.id].tags.includes(tag));
+}
+
+function lightCavern(x, y, radius, width, height) {
+  const shadow = g.createRadialGradient(x,y,0,x,y,radius);
+  shadow.addColorStop(0,'#090d1600');
+  shadow.addColorStop(.33,'#090d160c');
+  shadow.addColorStop(.62,'#090d1669');
+  shadow.addColorStop(.84,'#090d16cb');
+  shadow.addColorStop(1,'#090d16f3');
+  g.fillStyle = shadow;
+  g.fillRect(0,0,width,height);
+
+  const glow = g.createRadialGradient(x,y,0,x,y,radius*.84);
+  glow.addColorStop(0,'#ffb24c59');
+  glow.addColorStop(.32,'#f3a64b37');
+  glow.addColorStop(.70,'#e28b3020');
+  glow.addColorStop(1,'#e28b3000');
+  g.globalCompositeOperation = 'screen';
+  g.fillStyle = glow;
+  g.fillRect(0,0,width,height);
+  g.globalCompositeOperation = 'source-over';
+}
+
+function drawTarget(px, py, color, dig) {
+  const edge = tileSize-5;
+  g.lineWidth = 1.5;
+  g.fillStyle = color+'24';
+  g.fillRect(px+3,py+3,edge-1,edge-1);
+  g.strokeStyle = color;
+  g.beginPath();
+  g.roundRect(px+2.5,py+2.5,edge,edge,5);
+  g.stroke();
+  if (dig) {
+    g.beginPath();
+    g.moveTo(px+tileSize*.39,py+8);
+    g.lineTo(px+tileSize*.50,py+13);
+    g.lineTo(px+tileSize*.61,py+8);
+    g.stroke();
+  }
+}
+
 function paint(now) {
   frame = 0;
   const topLeft = {x:viewport.scrollLeft,y:viewport.scrollTop};
-  const width = viewport.clientWidth, height = viewport.clientHeight;
+  const board = view?.board;
+  const width = board ? Math.min(viewport.clientWidth,board.width*tileSize-topLeft.x) : viewport.clientWidth;
+  const height = board ? Math.min(viewport.clientHeight,board.height*tileSize-topLeft.y) : viewport.clientHeight;
   const scale = Math.min(2,devicePixelRatio || 1);
   canvas.style.left = `${topLeft.x}px`;
   canvas.style.top = `${topLeft.y}px`;
@@ -508,54 +569,16 @@ function paint(now) {
   if (canvas.height !== Math.round(height*scale)) canvas.height = Math.round(height*scale);
   g.setTransform(scale,0,0,scale,0,0);
   g.clearRect(0,0,width,height);
-  const board = view?.board;
   if (!board) return;
   const theme = config.themes[view.theme];
+  const adventure = config.rules.adventurer_movement_required;
+  const usingLamp = config.rules.fog_of_war && view.status === 'playing';
   const focus = hover ?? aim;
   const tool = config.tools[selected];
-  const distance = focus ? Math.max(Math.abs(focus.x-board.adventurer.x),Math.abs(focus.y-board.adventurer.y)) : Infinity;
-  const reach = focus && (!config.rules.adventurer_movement_required || (distance <= tool?.range && cell(focus).visible));
-  for (let y=Math.floor(topLeft.y/tileSize);y<Math.min(board.height,Math.ceil((topLeft.y+height)/tileSize));y++) {
-    for (let x=Math.floor(topLeft.x/tileSize);x<Math.min(board.width,Math.ceil((topLeft.x+width)/tileSize));x++) {
-      const point = {x,y}, i = index(point), c = board.cells[i];
-      const px = x*tileSize-topLeft.x, py = y*tileSize-topLeft.y;
-      const kind = !c.visible ? 'fog' : c.revealed ? 'floor' : 'covered';
-      if (!drawSprite(theme.tiles[kind]?.sprite,px,py)) {
-        g.drawImage(terrain(kind,theme.tiles[kind]?.background ?? '#121b1a',i),px,py,tileSize,tileSize);
-      }
-      if (c.clue) {
-        g.font = `bold ${tileSize*.48}px ${clueFont(theme.font)}`;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.lineWidth = 3;
-        g.strokeStyle = '#171a15';
-        g.fillStyle = theme.palette.reward;
-        g.strokeText(c.clue,px+tileSize/2,py+tileSize/2);
-        g.fillText(c.clue,px+tileSize/2,py+tileSize/2);
-      }
-      const f = c.feature;
-      if (f) {
-        const id = f.kind === 'stair' ? f.stair : config[catalog[f.kind]][f.id].visual;
-        g.globalAlpha = f.spent ? .65 : 1;
-        const visual = f.kind === 'stair' ? theme.tiles[f.stair === 'bonus' ? 'bonus_exit' : 'exit'] : theme.visuals[id];
-        if (!drawSprite(visual?.sprite,px,py)) illustration(g,id,px,py,tileSize,0,glyph(id));
-        g.globalAlpha = 1;
-      }
-      if (c.flagged && !drawSprite(theme.tiles.flag.sprite,px,py)) illustration(g,'flag',px,py,tileSize);
-      if (tool && reach) {
-        const dx = Math.abs(x-focus.x), dy = Math.abs(y-focus.y);
-        if ((tool.area === 'diamond' ? dx+dy : Math.max(dx,dy)) <= tool.radius) {
-          g.fillStyle = '#e7c9823b';
-          g.fillRect(px+1,py+1,tileSize-2,tileSize-2);
-        }
-      }
-      if (same(point,focus)) {
-        g.strokeStyle = tool && !reach ? theme.palette.danger : theme.palette.focus;
-        g.lineWidth = 1.5;
-        g.strokeRect(px+2,py+2,tileSize-4,tileSize-4);
-      }
-    }
-  }
+  const active = view.status === 'playing' && !view.shop;
+  const toolReach = active && tool && inBounds(focus) && targetInReach(focus,tool);
+  const path = active && !tool && !flagMode && adventure && inBounds(focus) &&
+    cell(focus).visible && !same(focus,board.adventurer) ? route(focus,true) : [];
   const duration = theme.animation_ms.move;
   const progress = motion && duration && !reduced.matches ? Math.min(1,(now-motion.start)/duration) : 1;
   const where = progress < 1 ? {
@@ -563,17 +586,92 @@ function paint(now) {
     y:motion.from.y+(motion.to.y-motion.from.y)*progress
   } : board.adventurer;
   const px = where.x*tileSize-topLeft.x, py = where.y*tileSize-topLeft.y;
-  if (config.rules.adventurer_movement_required || !board.awaiting_first_reveal) {
-    const center = tileSize/2, reach = tileSize*1.17;
-    const glow = g.createRadialGradient(px+center,py+center,4,px+center,py+center,reach);
-    glow.addColorStop(0,'#ffd58637'); glow.addColorStop(1,'#ffd58600');
-    g.fillStyle = glow;
-    g.fillRect(px+center-reach,py+center-reach,reach*2,reach*2);
-    const bob = progress<1 ? Math.sin(progress*Math.PI)*4 : 0;
-    if (!drawSprite(theme.tiles.player.sprite,px,py-bob)) {
-      illustration(g,'player',px,py-bob,tileSize,progress<1 ? Math.sin(progress*Math.PI*2)*4 : 0);
+  const bob = progress<1 ? Math.sin(progress*Math.PI)*tileSize*.075 : 0;
+  const lampX = px+tileSize*(facing[0]<0 ? .24 : .76);
+  const lampY = py+tileSize*.67-bob;
+
+  g.save();
+  g.beginPath();
+  g.rect(-topLeft.x,-topLeft.y,board.width*tileSize,board.height*tileSize);
+  g.clip();
+  const tiles = [];
+  for (let y=Math.floor(topLeft.y/tileSize);y<Math.min(board.height,Math.ceil((topLeft.y+height)/tileSize));y++) {
+    for (let x=Math.floor(topLeft.x/tileSize);x<Math.min(board.width,Math.ceil((topLeft.x+width)/tileSize));x++) {
+      const point = {x,y}, i = index(point), c = board.cells[i];
+      const tx = x*tileSize-topLeft.x, ty = y*tileSize-topLeft.y;
+      const kind = !c.visible ? 'fog' : c.revealed ? 'floor' : 'covered';
+      if (!drawSprite(theme.tiles[kind]?.sprite,tx,ty)) {
+        g.drawImage(terrain(kind,theme.tiles[kind]?.background ?? theme.palette.canvas,i),tx,ty,tileSize,tileSize);
+      }
+      const f = c.feature;
+      if (f) {
+        const id = f.kind === 'stair' ? f.stair : config[catalog[f.kind]][f.id].visual;
+        g.globalAlpha = f.spent ? .73 : 1;
+        const visual = f.kind === 'stair' ? theme.tiles[f.stair === 'bonus' ? 'bonus_exit' : 'exit'] : theme.visuals[id];
+        if (!drawSprite(visual?.sprite,tx,ty)) illustration(g,id,tx,ty,tileSize,0,glyph(id));
+        g.globalAlpha = 1;
+      }
+      tiles.push({point,c,tx,ty});
     }
   }
+  if (usingLamp) lightCavern(lampX,lampY,(config.tuning.sight_radius+.6)*tileSize,width,height);
+
+  for (const {point,c,tx,ty} of tiles) {
+    if (c.clue && !same(point,board.adventurer)) {
+      g.font = `bold ${tileSize*.44}px ${clueFont(theme.font)}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.lineWidth = 3.5;
+      g.strokeStyle = '#141318';
+      g.fillStyle = theme.palette.reward;
+      g.strokeText(c.clue,tx+tileSize/2,ty+tileSize/2);
+      g.fillText(c.clue,tx+tileSize/2,ty+tileSize/2);
+    }
+    if (c.flagged && !drawSprite(theme.tiles.flag.sprite,tx,ty)) illustration(g,'flag',tx,ty,tileSize);
+    if (toolReach && c.visible) {
+      const dx = Math.abs(point.x-focus.x), dy = Math.abs(point.y-focus.y);
+      if ((tool.area === 'diamond' ? dx+dy : Math.max(dx,dy)) <= tool.radius) {
+        g.fillStyle = theme.palette.reward+'38';
+        g.fillRect(tx+2,ty+2,tileSize-4,tileSize-4);
+      }
+    }
+  }
+  if (path.length > 1) {
+    g.strokeStyle = theme.palette.accent+'b0';
+    g.lineWidth = 2;
+    g.setLineDash([2,5]);
+    g.beginPath();
+    g.moveTo(px+tileSize/2,py+tileSize/2);
+    for (const p of path) g.lineTo((p.x+.5)*tileSize-topLeft.x,(p.y+.5)*tileSize-topLeft.y);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  if (active && inBounds(focus) && (!same(focus,board.adventurer) || tool || !adventure)) {
+    const reachable = tool ? toolReach : flagMode ? cell(focus).visible && !cell(focus).revealed
+      : !adventure || path.length > 0;
+    drawTarget(focus.x*tileSize-topLeft.x,focus.y*tileSize-topLeft.y,
+      reachable ? (tool ? theme.palette.reward : theme.palette.accent) : theme.palette.danger,
+      reachable && !tool && !flagMode && !cell(focus).revealed);
+  }
+  if (adventure || !board.awaiting_first_reveal) {
+    if (adventure) {
+      const [dx,dy] = facing;
+      g.save();
+      g.translate(px+tileSize/2,py+tileSize/2);
+      g.rotate(Math.atan2(dy,dx));
+      g.fillStyle = theme.palette.accent;
+      g.beginPath();
+      g.moveTo(tileSize*.47,0);
+      g.lineTo(tileSize*.35,-tileSize*.10);
+      g.lineTo(tileSize*.35,tileSize*.10);
+      g.fill();
+      g.restore();
+    }
+    if (!drawSprite(theme.tiles.player.sprite,px,py-bob)) {
+      illustration(g,'player',px,py-bob,tileSize,progress<1 ? Math.sin(progress*Math.PI*2)*4 : 0,'@',facing);
+    }
+  }
+  g.restore();
   bursts = bursts.filter(p => now-p.start < p.life);
   for (const p of bursts) {
     const t = now-p.start;

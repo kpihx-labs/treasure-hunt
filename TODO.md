@@ -25,6 +25,13 @@
 - [x] Apply preset and rule changes from Customizer Live, with editable JSON, validation and portable config/seed bundles.
 - [x] Verify the expedition and mobile flag controls in Chromium. Record the comparison in [the visual proof](research/VISUAL_PROOF.md).
 
+## User QA
+
+- [x] Replace periodic terminal clears with synchronized differential rows and verify idle, input, overlays, clock, and resize in a PTY.
+- [x] Add circular lantern visibility to the shared engine and warm lighting, facing, and target previews to the browser.
+- [x] Refresh the cave terrain, loot, stairs and expedition HUD. Capture the refit, tools, shop and Customizer Live at 2880 × 1880 in Chromium.
+- [x] Make the local browser port configurable through `make serve PORT=…`.
+
 ## Prototype Follow-up
 
 - [ ] Verify on physical touch devices and across Firefox and Safari.

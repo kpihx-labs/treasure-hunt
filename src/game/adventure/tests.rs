@@ -223,6 +223,8 @@ fn fog_obeys_radius_and_wall_occlusion_but_free_clicks_are_unrestricted() {
     assert!(view.cells[4].visible);
     assert!(!view.cells[5].visible);
     assert!(!view.cells[8].visible);
+    assert!(view.cells[4 * 9 + 4].visible);
+    assert!(!view.cells[5 * 9 + 5].visible);
     explore(&mut game, point(7, 0));
     assert_eq!(game.view().currency, 508);
     doc["rules"]["fog_of_war"] = json!(false);

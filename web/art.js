@@ -49,45 +49,59 @@ export function terrain(kind, color, index) {
   const r = random(31 * (index % 12) + 3);
   g.fillStyle = color;
   g.fillRect(0, 0, 48, 48);
-  if (kind === 'fog') {
-    for (let i = 0; i < 10; i++) oval(g, '#8a938109', r()*48,r()*48, 4+r()*8, 2+r()*4);
-  } else if (kind === 'covered') {
-    g.fillStyle = gradient(g, '#f3bb6c3e', '#140b06b0');
-    g.fillRect(0, 0, 48, 48);
-    shape(g, null, [[1,46],[1,1],[46,1]], '#f9ba6b58');
-    shape(g, null, [[1,47],[47,47],[47,2]], '#0d0b08', 2);
-    const x = 14 + r()*22, y = 13 + r()*22;
-    const seam = [[0,y-9],[8,y-7],[x-3,y],[x,y+5],[x+10,y+3],[48,y+9]];
-    shape(g, null, seam.map(([a,b]) => [a,b+1.5]), '#f3be7b46', 1.4);
-    shape(g, null, seam, '#2b1d13a8', 1.3);
-    shape(g, null, [[x+3,0],[x+1,7],[x+5,12],[x-3,y],[x-9,y+8],[x-13,48]], '#2b1d13b0');
-    shape(g, '#f3bc7335', [[x+9,y-9],[x+17,y-15],[x+19,y-8],[x+12,y-5]]);
-    for (let i = 0; i < 95; i++) {
-      g.fillStyle = i % 2 ? '#f5cb8926' : '#1c100939';
-      g.fillRect(2+r()*44, 2+r()*44, .6+r()*3, .5+r()*1.3);
+  if (kind === 'fog' || kind === 'floor') {
+    // Brushlike stone facets run through the uncharted part of the cave.
+    if (kind === 'fog') {
+      g.fillStyle = '#090e18a9';
+      g.fillRect(0,0,48,48);
     }
+    for (let i=0;i<34;i++) {
+      const x=r()*48, y=r()*48, w=2+r()*10, h=1+r()*5;
+      shape(g,i%2 ? '#f5cb9420' : '#03060c5a',
+        [[x-w,y],[x-1,y-h],[x+w,y-2],[x+w*.48,y+h],[x-w*.72,y+h*.8]]);
+      if (i%3 === 0) shape(g,null,[[x-w,y],[x-1,y-h],[x+w,y-2]],'#dae3da20',.6);
+    }
+    if (kind === 'floor') shape(g,null,[[1,47],[47,47],[47,2]],'#0a10155a');
   } else {
-    g.fillStyle = gradient(g, '#d7e2a610', '#0004');
+    g.fillStyle = '#150f12';
     g.fillRect(0,0,48,48);
-    shape(g, null, [[0,47],[47,47],[47,0]], '#080f1066');
-    for (let i = 0; i < 26; i++) {
-      const x = r()*48, y = r()*48;
-      shape(g, i % 2 ? '#c1cdb314' : '#080e102c', [[x,y],[x+3+r()*5,y-2],[x+4,y+2],[x,y+3]]);
+    const top = [[2,6],[7,2],[36,1],[44,5],[46,12],[44,36],[40,43],[10,44],[3,39]];
+    shape(g,color,top);
+    shape(g,gradient(g,'#f9c67c75','#2b151957',0,43),top,'#191019',1.2);
+    shape(g,'#2c1b19',[[3,39],[10,44],[40,43],[44,36],[45,44],[40,47],[9,47],[4,44]]);
+    shape(g,null,[[3,36],[4,8],[9,3],[35,2],[43,6]],'#f7ce8c70',1.35);
+    const x = 14+r()*18, y = 16+r()*12;
+    const seam = [[3,y-9],[9,y-7],[x-3,y],[x,y+5],[x+10,y+3],[45,y+9]];
+    shape(g,'#401f242c',[[3,y-9],[9,y-7],[x-3,y],[x,y+5],[x+10,y+3],[45,y+9],[41,42],[10,44],[4,39]]);
+    shape(g,null,seam.map(([a,b]) => [a,b+1.6]),'#efbd796b',1.4);
+    shape(g,null,seam,'#321c1bd0',1.4);
+    shape(g,null,[[x+3,2],[x+1,7],[x+5,12],[x-3,y],[x-9,y+8],[x-13,43]],'#3a2220a9');
+    for (let i=0;i<12;i++) {
+      const px=5+r()*37, py=4+r()*36, w=1+r()*5, h=1+r()*2;
+      shape(g,i%2 ? '#f6ce8e30' : '#2c171b39',
+        [[px,py],[px+w,py-h],[px+w*1.5,py],[px+w*.6,py+h]]);
     }
+  }
+  for (let i=0;i<130;i++) {
+    g.fillStyle = i%2 ? '#e7bf8e22' : '#0a090f3c';
+    g.fillRect(r()*48,r()*48,.35+r()*1.7,.3+r()*.9);
   }
   tiles.set(key, tile);
   return tile;
 }
 
 function masonry(g) {
-  g.fillStyle = '#172423';
+  g.fillStyle = '#111824';
   g.fillRect(0,0,48,48);
-  for (let row = 0; row < 3; row++) {
-    for (let col = -1; col < 3; col++) {
-      const x = col*21 + (row%2)*11, y = row*15+1;
-      shape(g, gradient(g,'#81958c','#384941',y,y+14), [[x+2,y+2],[x+6,y],[x+17,y],[x+20,y+4],[x+19,y+13],[x+2,y+13],[x,y+9]],'#212e29');
-      shape(g,null,[[x+2,y+9],[x+3,y+3],[x+17,y+2]],'#bac4a987');
-      shape(g,null,[[x+8,y+5],[x+14,y+4],[x+16,y+7]],'#1c2a2559');
+  for (let row=0;row<3;row++) {
+    for (let col=-1;col<3;col++) {
+      const x=col*22+(row%2)*11, y=row*15+1;
+      const stone = [[x+2,y+2],[x+6,y],[x+17,y],[x+21,y+4],[x+19,y+13],[x+3,y+14],[x,y+9]];
+      shape(g,gradient(g,'#a4a8aa','#394353',y,y+14),stone,'#242631');
+      shape(g,'#d7c5aa3a',[[x+3,y+3],[x+12,y+1],[x+18,y+3],[x+14,y+6],[x+4,y+7]]);
+      shape(g,'#20253666',[[x+3,y+9],[x+11,y+10],[x+20,y+7],[x+18,y+13],[x+4,y+13]]);
+      shape(g,null,[[x+2,y+8],[x+4,y+3],[x+16,y+1]],'#e3d6c783',.85);
+      shape(g,null,[[x+8,y+5],[x+14,y+4],[x+16,y+7]],'#1c243c65',.8);
     }
   }
 }
@@ -108,7 +122,8 @@ function mummy(g) {
   oval(g,'#f8cb7a',23,34,2,2);
 }
 
-function explorer(g, step) {
+function explorer(g, step, [dx,dy]) {
+  if (dx<0) { g.translate(48,0); g.scale(-1,1); }
   oval(g,'#0008',24,44,15,3.8);
   shape(g,'#161b1a',[[14,31],[33,31],[34+step,42],[28+step,45],[24,35],[20-step,44],[13-step,44]]);
   shape(g,'#985335',[[15,20],[28,19],[36,26],[34,38],[15,38],[11,28]],'#2b2420');
@@ -116,14 +131,27 @@ function explorer(g, step) {
   shape(g,'#527871',[[16,24],[31,23],[30,34],[24,37],[17,34]]);
   shape(g,'#dae9c3',[[27,22],[35,22],[31,28],[22,27]]);
   oval(g,'#da9a68',25,17,8,7);
-  oval(g,'#22231b',28,18,1.2,1.4);
+  if (dy<0) {
+    shape(g,'#523c30',[[17,15],[31,14],[34,21],[29,24],[19,22]]);
+    shape(g,'#56422e',[[15,24],[30,22],[33,31],[26,37],[16,34]],'#d39b61');
+    shape(g,null,[[19,26],[28,25],[27,32]],'#ac8056',1.3);
+  } else {
+    oval(g,'#22231b',28,18,1.2,1.4);
+    if (dy>0) oval(g,'#22231b',22,18,1.2,1.4);
+  }
   shape(g,gradient(g,'#d7ad72','#66432c',5,17),[[15,15],[17,7],[26,5],[33,9],[34,16],[40,18],[36,20],[10,18],[8,15]],'#36271b');
   shape(g,null,[[16,14],[32,14]],'#fbe5a7',1.8);
-  oval(g,'#3a3527',37,34,4,5);
-  oval(g,'#ffe491',37,34,2.6,3.2);
+  const flame = g.createRadialGradient(36.5,32,1,36.5,32,11);
+  flame.addColorStop(0,'#ffb73daa');
+  flame.addColorStop(1,'#ffb73d00');
+  oval(g,flame,36.5,32,11,11);
+  shape(g,null,[[34,28],[35,25],[38,25],[40,29]],'#e8ac62',1.3);
+  shape(g,'#c68b4c',[[33,29],[40,29],[41,36],[38,38],[34,37]],'#432c24',1.1);
+  shape(g,'#ffeba0',[[35,30],[38,30],[39,35],[35,35]]);
+  shape(g,null,[[34,37],[40,37]],'#ffca62',1.3);
 }
 
-export function illustration(ctx, id, x, y, size, step = 0, glyph = '?') {
+export function illustration(ctx, id, x, y, size, step = 0, glyph = '?', facing = [1,0]) {
   ctx.save();
   ctx.translate(x,y);
   ctx.scale(size / 48, size / 48);
@@ -131,7 +159,7 @@ export function illustration(ctx, id, x, y, size, step = 0, glyph = '?') {
   ctx.lineCap = 'round';
   if (!['slab','exit','bonus','player','sentinel','depot'].includes(id)) oval(ctx,'#100d0b75',24,38,15,4);
   switch (id) {
-    case 'player': explorer(ctx,step); break;
+    case 'player': explorer(ctx,step,facing); break;
     case 'slab': masonry(ctx); break;
     case 'sentinel':
     case 'depot': mummy(ctx); break;
@@ -144,15 +172,25 @@ export function illustration(ctx, id, x, y, size, step = 0, glyph = '?') {
       break;
     case 'exit':
     case 'bonus': {
-      const light = id === 'exit' ? '#a7dec4' : '#ffcc75';
-      shape(ctx,gradient(ctx,'#8e9b86','#394937',3,44),[[3,44],[3,17],[8,9],[17,3],[32,3],[41,9],[45,17],[45,44]],'#141e18',2);
-      shape(ctx,'#162921',[[10,43],[10,18],[18,10],[30,10],[38,18],[38,43]], light, 1.3);
-      for (let i = 0; i < 4; i++) {
-        const y = 22+i*5;
-        shape(ctx,gradient(ctx,light,'#24392d',y,y+5),[[19-i*2,y],[29+i*2,y],[32+i*2,y+4],[16-i*2,y+4]]);
+      const gold = id === 'bonus';
+      const light = gold ? '#ffe19b' : '#b4e1c4';
+      shape(ctx,gradient(ctx,gold ? '#c29a54' : '#909faa','#313442',2,45),
+        [[2,44],[3,16],[8,8],[17,2],[31,2],[41,8],[46,16],[46,44]],'#161720',2);
+      shape(ctx,gradient(ctx,'#131622',gold ? '#573321' : '#214139',10,44),
+        [[8,44],[9,18],[17,10],[31,10],[39,18],[40,44]],'#262332',1.4);
+      for (const [x,y] of [[5,34],[5,26],[7,16],[13,8],[24,4],[35,8],[41,16],[43,26],[43,34]]) {
+        shape(ctx,null,[[x-2,y],[x+2,y-1]],'#1a202caf',1.5);
       }
-      shape(ctx,null,[[20,15],[24,19],[28,15]],light,2);
-      if (id === 'bonus') oval(ctx,light,24,7,3,2);
+      for (let i=0;i<5;i++) {
+        const y=20+i*4.5;
+        shape(ctx,gradient(ctx,light,gold ? '#91602c' : '#35584b',y,y+4.5),
+          [[20-i*2.35,y],[28+i*2.35,y],[30+i*2.35,y+4],[18-i*2.35,y+4]],'#202825',.65);
+      }
+      shape(ctx,null,[[21,13],[24,16],[27,13]],light,1.5);
+      if (gold) {
+        shape(ctx,'#fff0c1',[[24,1],[27,5],[24,8],[21,5]],'#774825');
+        shape(ctx,null,[[10,45],[38,45]],'#f9ba62',2);
+      }
       break;
     }
     case 'gate':
@@ -183,22 +221,32 @@ export function illustration(ctx, id, x, y, size, step = 0, glyph = '?') {
       shape(ctx,null,[[37,21],[43,24],[46,22]],'#e28775',1.5);
       break;
     case 'cache':
-      shape(ctx,'#784327',[[6,24],[9,15],[36,13],[42,22],[40,36],[9,39]],'#2b1c16',2);
-      shape(ctx,'#d38b46',[[7,24],[42,21],[39,30],[9,33]],'#e7ba6b');
-      shape(ctx,null,[[13,16],[16,36]],'#f0cc83',2);
-      shape(ctx,null,[[33,15],[32,35]],'#f0cc83',2);
-      oval(ctx,'#fff0ac',24,27,3,4);
+      shape(ctx,gradient(ctx,'#a8583a','#472820',22,41),
+        [[6,22],[42,20],[40,35],[31,40],[9,37]],'#291a19',1.8);
+      shape(ctx,gradient(ctx,'#e1a456','#81442e',12,26),
+        [[6,23],[9,16],[16,10],[35,11],[42,17],[43,22],[31,27]],'#613727');
+      shape(ctx,null,[[9,20],[16,12],[35,13],[40,17]],'#ffd390',1);
+      shape(ctx,null,[[8,28],[30,32],[41,28]],'#f4ab536d');
+      shape(ctx,null,[[8,23],[30,28],[42,23]],'#efbb65',1.5);
+      shape(ctx,null,[[13,16],[12,24],[14,37]],'#f0cc83',2.2);
+      shape(ctx,null,[[33,13],[35,18],[35,25],[34,38]],'#e5b16b',2.2);
+      shape(ctx,'#fff0ac',[[21,24],[28,25],[28,32],[21,31]],'#79523c');
+      oval(ctx,'#513023',24,28,1,1.5);
       break;
     case 'nugget':
-    case 'crystal': {
-      const colors = id === 'nugget' ? ['#d28638','#ffdf81','#fff0af'] : ['#587e99','#99d4df','#dcffec'];
-      for (const [a,b,w,h] of [[4,31,14,13],[16,35,18,23],[30,32,14,15]]) {
-        shape(ctx,colors[0],[[a,b-4],[a+w*.42,b-h],[a+w*.8,b-h*.7],[a+w,b-2],[a+w*.5,b+4]],'#382f25');
-        shape(ctx,colors[1],[[a,b-4],[a+w*.42,b-h],[a+w*.5,b+4]]);
-        shape(ctx,colors[2],[[a+w*.14,b-5],[a+w*.42,b-h+2],[a+w*.38,b-3]]);
+      for (const [x,y,r] of [[12,29,6],[22,31,8],[27,22,8],[35,31,7],[19,22,5]]) {
+        shape(ctx,gradient(ctx,'#fff2b0','#b66b2b',y-r,y+r),
+          [[x-r,y],[x-r*.5,y-r*.8],[x+r*.45,y-r],[x+r,y-r*.15],[x+r*.56,y+r*.67],[x-r*.6,y+r*.55]],'#774021');
+        shape(ctx,null,[[x-r*.62,y],[x-r*.4,y-r*.6],[x+r*.38,y-r*.76]],'#ffec9e',1.1);
       }
       break;
-    }
+    case 'crystal':
+      for (const [a,b,w,h] of [[5,31,14,13],[16,35,18,25],[30,32,14,15]]) {
+        shape(ctx,'#5e688f',[[a,b-4],[a+w*.42,b-h],[a+w*.8,b-h*.7],[a+w,b-2],[a+w*.5,b+4]],'#262c43');
+        shape(ctx,gradient(ctx,'#bcf0e2','#4a879c',b-h,b+4),[[a,b-4],[a+w*.42,b-h],[a+w*.5,b+4]]);
+        shape(ctx,'#e1fff0',[[a+w*.14,b-5],[a+w*.42,b-h+2],[a+w*.38,b-3]]);
+      }
+      break;
     case 'pick':
       shape(ctx,null,[[12,39],[31,12]],'#8f572b',6);
       shape(ctx,null,[[12,39],[31,12]],'#e0ad6c',2);

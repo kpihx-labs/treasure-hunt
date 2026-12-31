@@ -14,7 +14,7 @@ cargo install --locked wasm-bindgen-cli --version 0.2.130
 make serve
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). For static hosting, run `make web` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
+The default URL is http://127.0.0.1:8000. Use `make serve PORT=8080` for another port. For static hosting, run `make web` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
 
 | Action | Mouse or touch | Keyboard with map focus |
 |---|---|---|
@@ -25,7 +25,7 @@ Open [localhost:8000](http://127.0.0.1:8000). For static hosting, run `make web`
 | Chord an open clue | Middle-click | C |
 | Cancel targeting | Select the same tool again | Esc |
 
-The HUD tracks hearts, shields, gold, tools and the clock. Sound effects use Web Audio with a persistent mute toggle. The map follows the explorer and supports manual scrolling and reduced motion.
+The HUD tracks hearts, shields, gold, tools and the clock. Sound effects use Web Audio with a persistent mute toggle. The map follows the explorer and supports manual scrolling and reduced motion. With fog enabled, the lantern casts a warm circular pool of light. The configured `tuning.sight_radius` sets its reach, and walls can hide what is behind them. The explorer faces the last movement direction. Hover or aim with the keyboard to preview a route, a diggable tile, or a tool’s area.
 
 ### Customizer Live
 
@@ -41,7 +41,7 @@ cargo run --locked -- --adventure treasure-hunt-config.json
 cargo run --locked -- --adventure config/presets/adventure-classic.json --seed 42 --resume
 ```
 
-The adventure TUI supports viewport scrolling around the target, keyboard and mouse exploration, tools, shop purchases, and timed fields. Arrows move, Shift + arrows aim, Enter activates the target, F marks it, C chords, S saves, and Q quits. Choose shop offers with arrows and Enter, then continue with Esc. Saves are scoped by the exact config fingerprint and seed under the platform data directory. The original terminal mode remains available via `cargo run --locked -- --difficulty beginner`.
+The adventure TUI supports viewport scrolling around the target, keyboard and mouse exploration, tools, shop purchases, and timed fields. Arrows move, Shift + arrows aim, Enter activates the target, F marks it, C chords, S saves, and Q quits. Choose shop offers with arrows and Enter, then continue with Esc. Saves are scoped by the exact config fingerprint and seed under the platform data directory. Older fog-enabled runs can fail to resume if they flagged or targeted a tile in the corners of the former square sight area. The classic terminal mode is available via `cargo run --locked -- --difficulty beginner`. Both terminal modes update only changed rows in a synchronized frame. The classic clock updates once per second during play. Terminals that implement synchronized output present those rows together.
 
 ## Verify
 
@@ -49,7 +49,7 @@ The adventure TUI supports viewport scrolling around the target, keyboard and mo
 make check
 ```
 
-The gate checks formatting, native and WebAssembly Clippy, tests under the test guard, a locked release build, and the CLI and preset smoke tests. Publish `main` to GitLab first, then GitHub.
+The gate checks formatting, native and WebAssembly Clippy, tests under the test guard, a locked release build, PTY checks for both terminal modes, and the CLI and preset smoke tests. Publish `main` to GitLab first, then GitHub.
 
 [Configuration and engine API](config/README.md) · [Visual references](research/VISUAL_REFERENCE.md) · [Chromium comparison and reproduction](research/VISUAL_PROOF.md) · [Roadmap](TODO.md)
 

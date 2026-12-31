@@ -17,7 +17,7 @@ const zeroSpawns = () => ({traps:{},obstacles:{},monsters:{},loot:{}});
 function scenario(config) {
   config.id = 'visual-proof';
   config.label = 'Proof expedition';
-  config.tuning.sight_radius = 12;
+  config.tuning.sight_radius = 6;
   config.rules.bonus_levels_enabled = false;
   config.monsters.webwalker.behavior = 'stationary';
   config.monsters.sentinel.behavior = 'stationary';
@@ -52,11 +52,30 @@ function scenario(config) {
   return config;
 }
 
+function stairScenario(config) {
+  config.label = 'Stairway survey';
+  config.tuning.sight_radius = 8;
+  const field = config.progression.levels.foothills;
+  field.spawns = zeroSpawns();
+  field.board = {
+    width:11,height:11,seed:null,start:{x:5,y:5},exit:{x:8,y:5},
+    placements:[
+      place(4,4,'monsters','webwalker'),place(6,4,'monsters','burrower'),
+      place(7,6,'monsters','sentinel'),place(5,6,'loot','cache'),
+      place(3,5,'loot','nugget'),place(5,3,'loot','crystal'),
+      wall(3,3),wall(7,3),wall(3,7),wall(4,7)
+    ]
+  };
+  for (const monster of Object.values(config.monsters)) monster.behavior = 'stationary';
+  return config;
+}
+
 async function until(page, selector, text) {
   await page.waitForFunction(([selector,text]) => document.querySelector(selector)?.textContent.includes(text),[selector,text]);
 }
 
 async function capture(page,name) {
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.screenshot({path:path.join(proofDir,`${name}.png`),animations:'disabled'});
 }
 
@@ -75,7 +94,7 @@ async function main() {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM || undefined});
   const errors = [];
   try {
-    const page = await browser.newPage({viewport:{width:1440,height:940}});
+    const page = await browser.newPage({viewport:{width:1440,height:940},deviceScaleFactor:2});
     page.on('pageerror',error => errors.push(error.message));
     await page.goto(base);
     await until(page,'#stage','Floor 1');
@@ -114,6 +133,28 @@ async function main() {
     await until(page,'#notice','Lost 1 heart');
     assert.match(await page.locator('#stats').innerText(),/♥♥♡/);
     await capture(page,'04-sprung-trap');
+    await page.keyboard.press('Shift+ArrowUp');
+    await until(page,'#notice','column 8, row 5');
+    await capture(page,'10-circular-lamp-and-keyboard-target');
+    const falloff = await page.locator('#board').evaluate(board => {
+      const ctx = board.getContext('2d');
+      const scale = board.width/board.clientWidth;
+      const sample = (x,y) => {
+        const pixels = ctx.getImageData(x*scale,y*scale,8*scale,8*scale).data;
+        let red = 0, blue = 0;
+        for (let i=0;i<pixels.length;i+=4) { red += pixels[i]; blue += pixels[i+2]; }
+        return {mean:(red+blue)/(pixels.length/2), warmth:red-blue};
+      };
+      return {inside:sample(340,260),outside:sample(690,260)};
+    });
+    assert.ok(falloff.inside.mean > falloff.outside.mean*3,JSON.stringify(falloff));
+    assert.ok(falloff.inside.warmth > 0 && falloff.outside.warmth < 0,JSON.stringify(falloff));
+    await page.keyboard.press('ArrowUp');
+    await until(page,'#notice','column 8, row 5');
+    await page.keyboard.press('Shift+ArrowLeft');
+    await until(page,'#notice','column 7, row 5');
+    await capture(page,'11-north-facing-and-new-target');
+    await page.keyboard.press('ArrowDown');
     await right(page,11);
     await until(page,'#shop-title','Mummy provisions');
     await capture(page,'05-mummy-shop');
@@ -157,6 +198,26 @@ async function main() {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
     assert.doesNotMatch(await page.locator('#notice').innerText(),/Choose a tile to begin/);
+
+    const stairs = stairScenario(JSON.parse(await fs.readFile(path.join(root,'config/presets/adventure-classic.json'),'utf8')));
+    await page.goto(base);
+    await until(page,'#stage','Floor 1');
+    await page.getByRole('button',{name:'Customizer Live'}).click();
+    await page.locator('#import-config').setInputFiles({
+      name:'proof-stairway.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(stairs))
+    });
+    await until(page,'#config-notice','Applied');
+    await page.getByRole('button',{name:'Close customizer'}).click();
+    await point(page,5,5);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('Shift+ArrowUp');
+    await page.keyboard.press('Shift+ArrowUp');
+    await until(page,'#notice','Exit stairs');
+    await capture(page,'12-stairways-and-creatures');
 
     const mobile = await browser.newPage({...devices['Pixel 7'],defaultBrowserType:'chromium'});
     mobile.on('pageerror',error => errors.push(error.message));

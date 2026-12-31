@@ -1,18 +1,21 @@
+mod frame;
+
 use crate::game::{Cell, Game, GameConfig, Status};
 use crate::scores::{Scores, format_time};
 use crossterm::{
-    cursor::{Hide, MoveTo, Show},
+    cursor::{Hide, Show},
     event::{
-        self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, MouseButton, MouseEventKind,
+        self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind, MouseButton,
+        MouseEventKind,
     },
-    execute, queue,
-    style::{
-        Attribute, Color, Print, ResetColor, SetAttribute, SetBackgroundColor, SetForegroundColor,
-    },
-    terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen},
+    execute,
+    style::{Attribute, Color, ResetColor, Stylize},
+    terminal::{self, EndSynchronizedUpdate, EnterAlternateScreen, LeaveAlternateScreen},
 };
-use std::io::{Stdout, Write, stdout};
+use frame::{Frame, Screen};
+use std::io::{Stdout, stdout};
 use std::time::Duration;
+use unicode_width::UnicodeWidthStr;
 
 pub struct App {
     game: Game,
@@ -51,6 +54,7 @@ impl Drop for TerminalGuard {
         let mut stdout = stdout();
         let _ = execute!(
             stdout,
+            EndSynchronizedUpdate,
             Show,
             DisableMouseCapture,
             LeaveAlternateScreen,
@@ -75,9 +79,33 @@ impl App {
     pub fn run(mut self) -> std::io::Result<()> {
         let mut stdout = stdout();
         let _guard = TerminalGuard::enter(&mut stdout)?;
+        let mut screen = Screen::default();
+        let mut dirty = true;
         loop {
-            self.draw(&mut stdout)?;
-            if event::poll(Duration::from_millis(100))? && !self.handle(event::read()?) {
+            if dirty {
+                screen.present(&mut stdout, self.draw()?)?;
+                dirty = false;
+            }
+            if self.game.status == Status::Playing {
+                let elapsed = self.game.elapsed();
+                let next_second = Duration::from_secs(1)
+                    - Duration::from_nanos(u64::from(elapsed.subsec_nanos()));
+                if !event::poll(next_second)? {
+                    dirty = true;
+                    continue;
+                }
+            }
+            let input = event::read()?;
+            match input {
+                Event::Resize(..) => {
+                    screen.invalidate();
+                }
+                Event::Key(key) if key.kind != KeyEventKind::Release => {}
+                Event::Mouse(_) if !self.show_help && !self.show_scores => {}
+                _ => continue,
+            }
+            dirty = true;
+            if !self.handle(input) {
                 break;
             }
         }
@@ -135,7 +163,7 @@ impl App {
         self.show_scores = false;
     }
 
-    fn draw(&mut self, stdout: &mut Stdout) -> std::io::Result<()> {
+    fn draw(&mut self) -> std::io::Result<Frame> {
         if self.game.status == Status::Won && !self.recorded {
             self.scores.record(
                 &self.game.config.name,
@@ -148,22 +176,23 @@ impl App {
         }
         let (width, height) = terminal::size()?;
         self.viewport = layout(width, height, &self.game);
-        queue!(stdout, Clear(ClearType::All))?;
-        self.draw_header(stdout, width)?;
-        self.draw_board(stdout)?;
-        self.draw_footer(stdout, width, height)?;
+        let mut frame = Frame::new((width, height));
+        self.draw_header(&mut frame, width);
+        self.draw_board(&mut frame);
+        self.draw_footer(&mut frame, width, height);
         if self.show_help {
-            self.draw_help(stdout, width, height)?;
+            self.draw_help(&mut frame, width, height);
         } else if self.show_scores {
-            self.draw_scores(stdout, width, height)?;
+            self.draw_scores(&mut frame, width, height);
         } else if matches!(self.game.status, Status::Won | Status::Lost) {
-            self.draw_result(stdout, width, height)?;
+            self.draw_result(&mut frame, width, height);
         }
-        stdout.flush()
+        Ok(frame)
     }
 
-    fn draw_header(&self, stdout: &mut Stdout, width: u16) -> std::io::Result<()> {
-        let elapsed = format_time(self.game.elapsed().as_millis());
+    fn draw_header(&self, frame: &mut Frame, width: u16) {
+        let seconds = self.game.elapsed().as_secs();
+        let elapsed = format!("{:02}:{:02}", seconds / 60, seconds % 60);
         let status = format!(
             " MINES  {}  {}x{}  bombs {}  flags {:+}  time {} ",
             self.game.config.name,
@@ -173,17 +202,15 @@ impl App {
             self.game.remaining_mines(),
             elapsed
         );
-        queue!(
-            stdout,
-            MoveTo(0, 0),
-            SetBackgroundColor(Color::DarkBlue),
-            SetForegroundColor(Color::White),
-            Print(center(&status, width as usize)),
-            ResetColor
-        )
+        frame.put(
+            0,
+            0,
+            &center(&status, width.into()),
+            *"".white().on_dark_blue().style(),
+        );
     }
 
-    fn draw_board(&self, stdout: &mut Stdout) -> std::io::Result<()> {
+    fn draw_board(&self, frame: &mut Frame) {
         let view = self.viewport;
         for row in 0..view.rows {
             for column in 0..view.columns {
@@ -193,22 +220,21 @@ impl App {
                 for inner_y in 0..view.cell_height {
                     let screen_x = view.board_x + column as u16 * view.cell_width;
                     let screen_y = view.board_y + row as u16 * view.cell_height + inner_y;
-                    self.draw_cell(stdout, screen_x, screen_y, view.cell_width, cell, (x, y))?;
+                    self.draw_cell(frame, screen_x, screen_y, view.cell_width, cell, (x, y));
                 }
             }
         }
-        Ok(())
     }
 
     fn draw_cell(
         &self,
-        stdout: &mut Stdout,
+        frame: &mut Frame,
         x: u16,
         y: u16,
         width: u16,
         cell: Cell,
         coordinates: (usize, usize),
-    ) -> std::io::Result<()> {
+    ) {
         let selected = coordinates == self.game.cursor;
         let (symbol, foreground, background) = if cell.revealed && cell.mine {
             ("✹", Color::White, Color::DarkRed)
@@ -226,39 +252,29 @@ impl App {
             )
         };
         let content = center(symbol, width as usize);
-        queue!(
-            stdout,
-            MoveTo(x, y),
-            SetForegroundColor(foreground),
-            SetBackgroundColor(if selected {
-                Color::DarkCyan
-            } else {
-                background
-            }),
-            SetAttribute(if selected {
-                Attribute::Bold
-            } else {
-                Attribute::Reset
-            }),
-            Print(content),
-            ResetColor,
-            SetAttribute(Attribute::Reset)
-        )
+        let mut style = "".with(foreground).on(if selected {
+            Color::DarkCyan
+        } else {
+            background
+        });
+        if selected {
+            style = style.attribute(Attribute::Bold);
+        }
+        frame.put(x, y, &content, *style.style());
     }
 
-    fn draw_footer(&self, stdout: &mut Stdout, width: u16, height: u16) -> std::io::Result<()> {
+    fn draw_footer(&self, frame: &mut Frame, width: u16, height: u16) {
         let text =
             " arrows/hjkl move  Space reveal/chord  F flag  S scores  ? help  R restart  Q quit ";
-        queue!(
-            stdout,
-            MoveTo(0, height.saturating_sub(1)),
-            SetForegroundColor(Color::DarkGrey),
-            Print(center(text, width as usize)),
-            ResetColor
-        )
+        frame.put(
+            0,
+            height.saturating_sub(1),
+            &center(text, width.into()),
+            *"".dark_grey().style(),
+        );
     }
 
-    fn draw_result(&self, stdout: &mut Stdout, width: u16, height: u16) -> std::io::Result<()> {
+    fn draw_result(&self, frame: &mut Frame, width: u16, height: u16) {
         let (title, color) = if self.game.status == Status::Won {
             (" MINEFIELD CLEARED ", Color::Green)
         } else {
@@ -269,10 +285,10 @@ impl App {
             format!("Time {}", format_time(self.game.elapsed().as_millis())),
             "R replay   S scores   Q quit".to_string(),
         ];
-        overlay(stdout, width, height, &lines, color)
+        overlay(frame, width, height, &lines, color);
     }
 
-    fn draw_help(&self, stdout: &mut Stdout, width: u16, height: u16) -> std::io::Result<()> {
+    fn draw_help(&self, frame: &mut Frame, width: u16, height: u16) {
         let lines = [
             " MINES HELP ".to_string(),
             "Reveal every safe cell without touching a mine.".to_string(),
@@ -281,10 +297,10 @@ impl App {
             "F or right click: flag; arrows/hjkl: move.".to_string(),
             "Esc closes this help.".to_string(),
         ];
-        overlay(stdout, width, height, &lines, Color::Cyan)
+        overlay(frame, width, height, &lines, Color::Cyan);
     }
 
-    fn draw_scores(&self, stdout: &mut Stdout, width: u16, height: u16) -> std::io::Result<()> {
+    fn draw_scores(&self, frame: &mut Frame, width: u16, height: u16) {
         let entries = self.scores.for_board(
             &self.game.config.name,
             self.game.config.width,
@@ -308,7 +324,7 @@ impl App {
             }));
         }
         lines.push("Esc or S closes scores.".to_string());
-        overlay(stdout, width, height, &lines, Color::Yellow)
+        overlay(frame, width, height, &lines, Color::Yellow);
     }
 
     fn mouse_cell(&self, column: u16, row: u16) -> Option<(usize, usize)> {
@@ -368,63 +384,54 @@ fn layout(width: u16, height: u16, game: &Game) -> Viewport {
     }
 }
 
-fn overlay(
-    stdout: &mut Stdout,
-    width: u16,
-    height: u16,
-    lines: &[String],
-    color: Color,
-) -> std::io::Result<()> {
-    let box_width = lines
-        .iter()
-        .map(String::len)
-        .max()
-        .unwrap_or(20)
-        .min(width.saturating_sub(4) as usize)
-        + 4;
-    let box_height = lines.len() as u16 + 2;
+fn overlay(frame: &mut Frame, width: u16, height: u16, lines: &[String], color: Color) {
+    let box_width =
+        (lines.iter().map(|line| line.width()).max().unwrap_or(20) + 4).min(usize::from(width));
+    let box_height = lines.len().saturating_add(2) as u16;
     let x = width.saturating_sub(box_width as u16) / 2;
     let y = height.saturating_sub(box_height) / 2;
-    for row in 0..box_height {
-        queue!(
-            stdout,
-            MoveTo(x, y + row),
-            SetBackgroundColor(Color::Black),
-            Print(" ".repeat(box_width))
-        )?;
-    }
+    let blank = " ".repeat(box_width);
+    let background = "".on_black();
+    frame.put(x, y, &blank, *background.style());
     for (index, line) in lines.iter().enumerate() {
-        queue!(
-            stdout,
-            MoveTo(x, y + index as u16 + 1),
-            SetForegroundColor(color),
-            SetBackgroundColor(Color::Black),
-            SetAttribute(if index == 0 {
-                Attribute::Bold
-            } else {
-                Attribute::Reset
-            }),
-            Print(center(&truncate(line, box_width - 2), box_width)),
-            ResetColor,
-            SetAttribute(Attribute::Reset)
-        )?;
+        let style = if index == 0 {
+            background.with(color).bold()
+        } else {
+            background.with(color)
+        };
+        frame.put(
+            x,
+            y.saturating_add(index as u16 + 1),
+            &center(line, box_width),
+            *style.style(),
+        );
     }
-    Ok(())
+    frame.put(
+        x,
+        y.saturating_add(box_height - 1),
+        &blank,
+        *background.style(),
+    );
 }
 
 fn center(text: &str, width: usize) -> String {
-    let text = truncate(text, width);
-    let left = width.saturating_sub(text.chars().count()) / 2;
+    let mut end = 0;
+    let mut columns = 0;
+    for (index, ch) in text.char_indices() {
+        let next = columns + unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
+        if next > width {
+            break;
+        }
+        columns = next;
+        end = index + ch.len_utf8();
+    }
+    let left = (width - columns) / 2;
     format!(
         "{}{}{}",
         " ".repeat(left),
-        text,
-        " ".repeat(width - left - text.chars().count())
+        &text[..end],
+        " ".repeat(width - left - columns)
     )
-}
-
-fn truncate(text: &str, width: usize) -> String {
-    text.chars().take(width).collect()
 }
 
 fn number(value: u8) -> &'static str {

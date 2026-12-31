@@ -1,31 +1,40 @@
-# Preuve visuelle du prototype navigateur
+# Preuves QA et comparaison visuelle
 
-Captures produites dans Chromium 161 avec Playwright. Le scénario de preuve passe par les commandes du jeu et se termine sur une victoire. Le terminal a également été lancé dans un pseudo-terminal avec la graine 42, puis vérifié par déplacement, sauvegarde et reprise via un export au format navigateur.
+Chromium **161.0.8219.4**, fenêtres de **1440 × 940 CSS** à densité 2 pour les captures bureau (**2880 × 1880 px**). Le départ utilise le preset livré et la graine 42. Les parcours préparés passent par l’import JSON du Customizer Live et le moteur WebAssembly.
 
-La première capture utilise le preset livré **Classic expedition**, graine **42**. Les captures suivantes sur ordinateur utilisent une carte de preuve déterministe chargée comme un JSON ordinaire, avec la graine **18446744073709551614**. Deux étages courts placent les éléments comparés sur un trajet reproductible. La capture tactile revient au preset livré. Les captures Microsoft citées ci-dessous sont référencées dans [l’étude visuelle](VISUAL_REFERENCE.md).
+## Comparaison côte à côte
 
-| Capture Chromium | Étape observée | Comparaison avec Microsoft Treasure Hunt |
+Les images Microsoft sont chargées depuis les sources publiques. Les captures Treasure Hunt proviennent du dépôt. Les deux colonnes montrent des parties et des configurations différentes.
+
+| Microsoft Treasure Hunt | Treasure Hunt | Comparaison |
 |---|---|---|
-| [01 · Départ du preset](../work/proofs/01-bundled-start.png) | Le joueur, un coffre, des rochers et la maçonnerie sont visibles au départ. Le HUD indique trois cœurs, 18 pièces et les réserves. | `store-01.jpg` et le premier gameplay présentent aussi une lecture chaud/froid entre couverture et sol. Notre couverture fissurée et les assises de pierre ont leurs propres formes. Le brouillard masque la galerie hors de portée de l’explorateur. [Fiche Microsoft](https://apps.microsoft.com/detail/9wzdncrfhw9g?hl=en-US&gl=US) · [Gameplay du premier étage](https://www.youtube.com/watch?v=7yPc7oaAWY4) |
-| [02 · Pioche ciblée et marque](../work/proofs/02-pick-target-and-flag.png) | Après un déplacement à la souris, la case marquée reste visible sous le rocher ciblé. Le contour clair et l’aplat d’aire se distinguent du sol. | `store-06.jpg` rend visible la zone d’action de la carte. Notre surlignage est partagé par les outils ciblés et respecte le rayon et la forme prévus dans le JSON. [Fiche Microsoft](https://apps.microsoft.com/detail/9wzdncrfhw9g?hl=en-US&gl=US) |
-| [03 · Dynamite](../work/proofs/03-blast.png) et [04 · Piège déclenché](../work/proofs/04-sprung-trap.png) | La pioche est passée de 2 à 1, la dynamite de 1 à 0. Le souffle laisse des débris ambrés. En marchant ensuite sur les pointes, l’aventurier perd un cœur. Les pointes, le compteur de cœurs et le message persistent lorsque les particules disparaissent. | `store-09.jpg` associe des débris et un cœur fendu au dégât. Notre grille conserve les pointes déclenchées et le HUD latéral garde les ressources visibles. [Fiche Microsoft](https://apps.microsoft.com/detail/9wzdncrfhw9g?hl=en-US&gl=US) |
-| [05 · Boutique de la Momie](../work/proofs/05-mummy-shop.png) | L’arrivée à la sortie ouvre la boutique. La momie, le solde, les effets, les prix et les stocks sont visibles. Un achat de pioche à 12 pièces est vérifié après cette capture. | `store-05.jpg` détache le marchand et ses provisions sur un parchemin, devant la carte assombrie. Notre portrait est un médaillon de marchand aux étoffes vertes, avec une grille de cartes adaptée à la largeur. [Fiche Microsoft](https://apps.microsoft.com/detail/9wzdncrfhw9g?hl=en-US&gl=US) |
-| [06 · Descente au deuxième étage](../work/proofs/06-next-floor.png) et [08 · Victoire](../work/proofs/08-expedition-complete.png) | La nouvelle carte s’ouvre avec les deux cœurs restants, l’or et la pioche achetée. La seconde sortie donne `Won` et deux étages terminés. | `store-02.jpg` et `store-09.jpg` signalent la descente par une alcôve verdâtre. Notre escalier vert dessine quatre marches et un chevron. Le titre de la galerie et le compteur d’étages changent ensemble. [Fiche Microsoft](https://apps.microsoft.com/detail/9wzdncrfhw9g?hl=en-US&gl=US) |
-| [07 · Customizer Live](../work/proofs/07-live-customizer.png) | Le brouillard est désactivé au deuxième étage. Le script désactive aussi le chronomètre, vérifie l’export JSON et la graine complète, puis reprend à la même coordonnée avant de terminer. | Le Customizer est propre au prototype. Le gameplay de référence montre des panneaux contextuels qui laissent la carte en arrière-plan. Le panneau de règles suit cette disposition. [Gameplay HD](https://www.youtube.com/watch?v=QFBkUcecXJI) |
-| [09 · Marque au doigt](../work/proofs/09-touch-flag.png) | Chromium émule un Pixel 7. Le test active `Flag mode`, touche une case, vérifie la marque et contrôle la largeur de la page. | Le guide de stratégie décrit un mode tablette dédié dans le jeu de référence. Notre mode est accessible directement sous la carte et reste actif entre deux pressions. [Guide de stratégie](https://www.blogordie.com/microsoft-treasure-huntintroduction-and-general-strategies/) |
+| ![Galerie de la fiche Microsoft Store](https://store-images.s-microsoft.com/image/apps.47995.9007199266247079.5833da30-318a-4f91-a70d-ebe754bce21a.404aff0e-6eee-43be-9c03-c23828b606ee) | ![Halo et cible clavier](../work/proofs/10-circular-lamp-and-keyboard-target.png) | Microsoft conserve le terrain visible autour de la petite lampe portée. Ici, un cercle ambré s’atténue vers la roche froide. Le rayon du moteur et l’occlusion derrière les murs déterminent les éléments visibles. Le panneau latéral garde les ressources à l’écran. |
+| ![Carte de repérage de la fiche Microsoft Store](https://store-images.s-microsoft.com/image/apps.44273.9007199266247079.5833da30-318a-4f91-a70d-ebe754bce21a.e7deb1be-0378-494a-b749-cd15e9eb0192) | ![Pioche ciblée et marque de danger](../work/proofs/02-pick-target-and-flag.png) | Microsoft dessine le quadrillage de la carte. Le prototype distingue le point visé et l’aire de l’outil. La capture montre une pioche visant un rocher à côté d’une marque de danger. |
+| ![Danger et sortie de la fiche Microsoft Store](https://store-images.s-microsoft.com/image/apps.46280.9007199266247079.5833da30-318a-4f91-a70d-ebe754bce21a.66dedc35-12aa-4748-b000-052a383e75f5) | ![Pointes déclenchées dans le halo](../work/proofs/04-sprung-trap.png) | Microsoft montre un cœur fendu et des débris au moment de l’impact. Ici, les pointes déclenchées, le nombre de cœurs et le message restent visibles après l’effet. |
+| ![Boutique de la fiche Microsoft Store](https://store-images.s-microsoft.com/image/apps.48003.9007199266247079.5833da30-318a-4f91-a70d-ebe754bce21a.a9f82e50-9f60-462a-b208-232b94938991) | ![Boutique de la Momie](../work/proofs/05-mummy-shop.png) | Le parchemin sert de fond aux deux boutiques. Le prototype regroupe le portrait en médaillon, le solde et des cartes qui affichent leurs prix, effets et stocks. |
+| ![Sortie de la fiche Microsoft Store](https://store-images.s-microsoft.com/image/apps.15057.9007199266247079.5833da30-318a-4f91-a70d-ebe754bce21a.7623890d-235c-4210-a4d4-8f017fd01951) | ![Escaliers et créatures](../work/proofs/12-stairways-and-creatures.png) | La sortie de la référence s’enfonce dans la pierre sous un éclairage vert. Les volées de marches du prototype distinguent le détour doré de la sortie verte. |
+| Pas d’écran équivalent dans les références examinées. | ![Customizer Live après modification](../work/proofs/07-live-customizer.png) | La partie rejoue son historique après désactivation du brouillard. Le scénario vérifie aussi la désactivation du chronomètre, le retour au même emplacement et l’export JSON. |
 
-Les indices ambrés du thème principal utilisent `#FFD16A` sur un sol de base `#20282C`, soit environ **10,4:1** pour ces deux valeurs. Le relief de la terre, les joints de la pierre, le contour du rocher et les pointes gardent des silhouettes distinctes en niveaux de gris. Les écarts les plus visibles avec les références sont l’échelle de 48 pixels par case dans le thème principal, le HUD latéral sur grand écran et la caméra bidirectionnelle.
+La [fiche Microsoft Store](https://apps.microsoft.com/detail/9wzdncrfhw9g?hl=en-US&gl=US), le [gameplay HD à 00:36](https://www.youtube.com/watch?v=QFBkUcecXJI&t=36s), le [passage sur la dynamite](https://www.youtube.com/watch?v=QFBkUcecXJI&t=133s) et le [premier étage](https://www.youtube.com/watch?v=7yPc7oaAWY4) documentent la lumière portée, la texture des sols, les dégâts et le rythme des actions. Les extraits locaux examinés étaient vidéo seule. La provenance et les autres observations figurent dans [l’étude visuelle](VISUAL_REFERENCE.md).
 
-Le test tactile est une émulation. La preuve couvre les sons déclenchés et l’état du bouton de sourdine par l’interface, sans mesure acoustique. La capture du bonus chronométré et de son retour reste à faire.
+## Parcours Chromium
 
-## Reproduire les captures
+- Comparer le [départ livré](../work/proofs/01-bundled-start.png), le [cercle et la cible clavier](../work/proofs/10-circular-lamp-and-keyboard-target.png) et la [nouvelle orientation après un pas au nord](../work/proofs/11-north-facing-and-new-target.png). Le test vérifie aussi la différence de luminance et de température entre deux zones du canvas.
+- Poser une marque, utiliser la pioche puis la dynamite, et vérifier leurs réserves. La [preuve d’utilisation](../work/proofs/03-blast.png) affiche le retour d’action et la dynamite à 0/8.
+- Déclencher des pointes, acheter une pioche à 12 pièces, puis [descendre à l’étage suivant](../work/proofs/06-next-floor.png). Vérifier [la victoire](../work/proofs/08-expedition-complete.png), le replay des changements de règles, l’export avec la graine sur 64 bits et [le marquage tactile émulé](../work/proofs/09-touch-flag.png).
 
-Dans un terminal, exécuter `make serve`. Dans un autre, depuis le dépôt, utiliser un Chromium installé par Playwright.
+Avec Playwright et son Chromium disponibles, démarrer le serveur dans un terminal et lancer la preuve dans un autre.
 
 ```sh
-npm install --prefix /tmp/treasure-hunt-proof playwright
-/tmp/treasure-hunt-proof/node_modules/.bin/playwright install chromium
-PLAYWRIGHT_MODULE=/tmp/treasure-hunt-proof/node_modules/playwright node scripts/prove-browser.cjs
+make serve PORT=8127
+PROOF_URL=http://127.0.0.1:8127/ node scripts/prove-browser.cjs
 ```
 
-Le script accepte aussi `CHROMIUM` pour indiquer un exécutable existant et `PROOF_URL` pour changer l’adresse du serveur. Il écrit les PNG dans `work/proofs/`. Seules les captures du prototype sont incluses dans ce répertoire.
+## Capture et test PTY
+
+Les captures [Mines classique](../work/proofs/tui-classic.cast) et [Expédition](../work/proofs/tui-expedition.cast) sont des flux asciicast v2 de 100 × 26, lisibles avec `asciinema play`. Le test, intégré à `make check`, exécute les deux modes via leurs points d’entrée habituels. Il vérifie 1,25 seconde sans octet au repos, des actions encadrées par `CSI ?2026h` et `CSI ?2026l`, la mise à jour isolée du chronomètre classique, le redimensionnement et la restauration du terminal. Il rejette toute séquence `CSI 2J` dans le flux. Les replays restent à taille fixe.
+
+```sh
+cargo build --release --locked
+python3 scripts/prove-tui.py --proof-dir work/proofs
+```
