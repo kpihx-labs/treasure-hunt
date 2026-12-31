@@ -55,7 +55,7 @@ export function customizer(presets, apply, onOpen) {
     return row;
   }
 
-  function field(row, object, key, title, type = typeof object[key]) {
+  function field(row, object, key, title, type = typeof object[key], fallback) {
     const label = document.createElement('label');
     const caption = document.createElement('span');
     const input = document.createElement('input');
@@ -63,12 +63,12 @@ export function customizer(presets, apply, onOpen) {
     if (type === 'boolean') {
       label.className = 'check';
       input.type = 'checkbox';
-      input.checked = object[key] === true;
+      input.checked = (object[key] ?? fallback) === true;
     } else {
       input.type = 'number';
       input.min = '0';
       input.step = '1';
-      input.value = object[key] ?? '';
+      input.value = object[key] ?? fallback ?? '';
     }
     input.onchange = () => {
       object[key] = type === 'boolean' ? input.checked : (input.value ? input.valueAsNumber : null);
@@ -110,10 +110,12 @@ export function customizer(presets, apply, onOpen) {
     const row = section('Expedition rules',true);
     // Include optional schema switches missing from an imported document.
     for (const key of ruleKeys) field(row,rules,key,humanize(key),'boolean');
+    field(row, rules, 'lantern_fog_enabled', 'Lantern fog', 'boolean', true);
+    field(row, draft.tuning, 'max_full_reveal_cells', 'Full map cell limit', 'number', 1200);
     goal(row,rules);
     const tuning = section('Hearts & tuning',open.has('Hearts & tuning'));
     for (const [key,value] of Object.entries(draft.tuning ?? {})) {
-      if (['boolean','number'].includes(typeof value)) field(tuning,draft.tuning,key,humanize(key));
+      if (key !== 'max_full_reveal_cells' && ['boolean','number'].includes(typeof value)) field(tuning,draft.tuning,key,humanize(key));
     }
     for (const [id, level] of Object.entries(draft.progression?.levels ?? {})) {
       const title = `Field · ${level.label ?? id}`;

@@ -559,19 +559,29 @@ impl Board {
         true
     }
 
-    pub(super) fn view(&self, config: &Configuration, status: Status) -> BoardView<'_> {
+    pub(super) fn view(
+        &self,
+        config: &Configuration,
+        status: Status,
+        lantern_enabled: bool,
+    ) -> BoardView<'_> {
+        let full_reveal_limited =
+            !lantern_enabled && self.tiles.len() as u64 > config.max_full_reveal_cells();
+        let full_reveal = !lantern_enabled && !full_reveal_limited;
+        let lantern_lit = !full_reveal && config.rule("fog_of_war") && status == Status::Playing;
         let cells = self
             .tiles
             .iter()
             .enumerate()
             .map(|(i, tile)| {
-                let visible = status != Status::Playing || self.visible(config, i);
+                let visible = !lantern_lit || self.visible(config, i);
+                let exposed = (full_reveal && self.ready) || (visible && tile.revealed);
                 let revealed = visible && tile.revealed;
                 let feature = if visible {
                     tile.entity
                         .as_ref()
                         .and_then(|entity| match entity.catalog {
-                            Catalog::Trap if revealed || status == Status::Lost => {
+                            Catalog::Trap if exposed || status == Status::Lost => {
                                 Some(Feature::Trap {
                                     id: &entity.id,
                                     spent: entity.spent,
@@ -582,7 +592,7 @@ impl Board {
                                 id: &entity.id,
                                 health: entity.health,
                             }),
-                            Catalog::Loot if revealed => Some(Feature::Loot { id: &entity.id }),
+                            Catalog::Loot if exposed => Some(Feature::Loot { id: &entity.id }),
                             _ => None,
                         })
                         .or_else(|| tile.stair.map(|stair| Feature::Stair { stair }))
@@ -593,7 +603,7 @@ impl Board {
                     visible,
                     revealed,
                     flagged: visible && tile.flagged,
-                    clue: (revealed && !tile.active_trap() && !tile.blocked(config))
+                    clue: (exposed && !tile.active_trap() && !tile.blocked(config))
                         .then(|| self.clue(config, i)),
                     feature,
                 }
@@ -604,6 +614,9 @@ impl Board {
             height: self.height,
             adventurer: self.point(self.adventurer),
             awaiting_first_reveal: !self.ready,
+            full_reveal,
+            full_reveal_limited,
+            lantern_lit,
             cells,
         }
     }

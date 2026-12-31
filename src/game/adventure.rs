@@ -56,6 +56,15 @@ impl Configuration {
         Ok(run)
     }
 
+    pub fn lantern_fog_enabled(&self) -> bool {
+        self.rules["rules"]["lantern_fog_enabled"] != false
+    }
+
+    fn max_full_reveal_cells(&self) -> u64 {
+        let limit = self.tuning("max_full_reveal_cells");
+        if limit.is_null() { 1200 } else { number(limit) }
+    }
+
     fn rule(&self, key: &str) -> bool {
         self.rules["rules"][key] == true
     }
@@ -215,6 +224,9 @@ pub struct BoardView<'a> {
     pub height: u16,
     pub adventurer: Point,
     pub awaiting_first_reveal: bool,
+    pub full_reveal: bool,
+    pub full_reveal_limited: bool,
+    pub lantern_lit: bool,
     /// Row-major order.
     pub cells: Vec<CellView<'a>>,
 }
@@ -371,6 +383,11 @@ impl Run {
     }
 
     pub fn view(&self) -> View<'_> {
+        self.view_with_lantern(self.config.lantern_fog_enabled())
+    }
+
+    /// Display override for the interactive terminal toggle.
+    pub fn view_with_lantern(&self, lantern_enabled: bool) -> View<'_> {
         let p = &self.progress;
         let level = self.config.level(&p.stage.id);
         let shop = self.shop();
@@ -390,7 +407,7 @@ impl Run {
                     p.stage
                         .board
                         .as_ref()
-                        .map(|b| b.view(&self.config, p.status))
+                        .map(|b| b.view(&self.config, p.status, lantern_enabled))
                 })
                 .flatten(),
             shop,

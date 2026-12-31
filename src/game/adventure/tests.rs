@@ -213,6 +213,34 @@ fn global_and_catalog_flags_remove_fixed_and_random_entities() {
 }
 
 #[test]
+fn full_map_exposes_traps_and_loot_without_discovering_tiles() {
+    let mut doc = fixture();
+    doc["rules"]["fog_of_war"] = json!(true);
+    doc["rules"]["lantern_fog_enabled"] = json!(false);
+    doc["tuning"]["sight_radius"] = json!(1);
+    doc["tuning"]["max_full_reveal_cells"] = json!(81);
+    let mut run = custom(&doc);
+    initialize(&mut run);
+    let before = run.save_json().unwrap();
+    let full = run.view().board.unwrap();
+    assert!(full.full_reveal && !full.lantern_lit);
+    assert!(full.cells.iter().all(|cell| cell.visible));
+    assert!(matches!(full.cells[2].feature, Some(Feature::Trap { .. })));
+    assert!(matches!(full.cells[7].feature, Some(Feature::Loot { .. })));
+    assert!(!full.cells[7].revealed);
+
+    let lamp = run.view_with_lantern(true).board.unwrap();
+    assert!(!lamp.cells[7].visible);
+    assert_eq!(before, run.save_json().unwrap());
+
+    doc["tuning"]["max_full_reveal_cells"] = json!(80);
+    let limited = custom(&doc);
+    let board = limited.view().board.unwrap();
+    assert!(board.full_reveal_limited && board.lantern_lit);
+    assert!(!board.cells[7].visible);
+}
+
+#[test]
 fn fog_obeys_radius_and_wall_occlusion_but_free_clicks_are_unrestricted() {
     let mut doc = fixture();
     doc["rules"]["fog_of_war"] = json!(true);

@@ -56,3 +56,17 @@ Chaque entrée des catalogues de jeu et chaque offre de boutique possède aussi 
 - L'interface fournit le temps via `Action::AdvanceTime` en millisecondes. Les boutiques suspendent le jeu et le retour d'un bonus restaure le temps restant du parent. Les millisecondes excédentaires d'une action qui atteint une échéance ne se répercutent pas sur l'étage suivant.
 - `Run::save_json` enregistre les actions validées et `Configuration::restore` reconstruit l'état. Les sauvegardes et classements lient l'empreinte BLAKE3 des octets exacts du document JSON à la graine complète, encodée en chaîne décimale. Un plateau avec `board.seed` réutilise sa génération pour un même premier clic. Les autres plateaux utilisent la graine de l'expédition, l'identifiant de l'étage et son numéro de visite.
 - `Rankings` conserve les victoires selon la limite et les critères de `tuning.ranking`. Sans ce champ, aucun résultat ne rejoint le classement. Les presets aventure départagent d’abord par monnaie, tandis que le preset démineur départage par durée. L'adaptateur natif `scores::adventure::Store` enregistre la progression et les scores sous le répertoire de données de la plateforme. Une interface navigateur peut utiliser directement les documents JSON de sauvegarde et de classement.
+
+### Lantern and full map
+
+Set `rules.lantern_fog_enabled` to `false` for a full map with terrain, clues,
+traps and loot visible after the first exploration generates the floor. The
+setting defaults to `true`, which uses the existing `rules.fog_of_war`
+setting and circular `tuning.sight_radius`. For larger floors than
+`tuning.max_full_reveal_cells` (default 1200, range 1–40000), the game uses
+the ordinary map view. The setting affects display and leaves exploration,
+tool reach, scoring and progression rules intact.
+
+Edit **Lantern fog** and **Full map cell limit** in the browser's Live
+Customizer, or press **V** in the adventure TUI to toggle the view for the
+current session. The TUI scrolls if the map exceeds the terminal dimensions.

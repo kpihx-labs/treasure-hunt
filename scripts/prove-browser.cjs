@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const root = path.join(__dirname, '..');
-const proofDir = path.join(root, 'work', 'proofs');
+const proofDir = process.env.PROOF_DIR || path.join(root, 'work', 'proofs');
 const url = process.env.PROOF_URL || 'http://127.0.0.1:8000/';
 const base = new URL('?seed=42', url).href;
 const fixtureSeed = '18446744073709551614';
@@ -136,6 +136,7 @@ async function main() {
     await page.keyboard.press('Shift+ArrowUp');
     await until(page,'#notice','column 8, row 5');
     await capture(page,'10-circular-lamp-and-keyboard-target');
+
     const falloff = await page.locator('#board').evaluate(board => {
       const ctx = board.getContext('2d');
       const scale = board.width/board.clientWidth;
@@ -219,6 +220,36 @@ async function main() {
     await until(page,'#notice','Exit stairs');
     await capture(page,'12-stairways-and-creatures');
 
+    await page.goto(base);
+    await until(page,'#stage','Floor 1');
+    await page.locator('#open-custom').click();
+    await page.locator('#import-config').setInputFiles({
+      name:'proof-full-map.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(scenario(JSON.parse(await fs.readFile(
+        path.join(root,'config/presets/adventure-classic.json'),'utf8')))))
+    });
+    await until(page,'#config-notice','Applied');
+    await page.getByRole('button',{name:'Close customizer'}).click();
+    await page.locator('#viewport').focus();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('#open-custom').click();
+    await page.getByLabel('Lantern fog', {exact:true}).uncheck();
+    await until(page, '#board-size', 'Full map');
+    await page.getByLabel('Full map cell limit').fill('100');
+    await page.getByLabel('Full map cell limit').press('Tab');
+    await until(page, '#board-size', 'Full map exceeds cell limit');
+    await page.getByLabel('Full map cell limit').fill('220');
+    await page.getByLabel('Full map cell limit').press('Tab');
+    await page.waitForFunction(() => document.getElementById('board-size').textContent.endsWith(' · Full map'));
+    await page.getByRole('button',{name:'Close customizer'}).click();
+    assert(await page.locator('#viewport').evaluate(el =>
+      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight));
+    await capture(page,'13-full-map');
+    await page.locator('#open-custom').click();
+    await page.getByLabel('Lantern fog', {exact:true}).check();
+    await until(page, '#board-size', '20 × 11');
+    await page.waitForFunction(() => !document.getElementById('board-size').textContent.includes('Full map'));
+    await page.getByRole('button',{name:'Close customizer'}).click();
     const mobile = await browser.newPage({...devices['Pixel 7'],defaultBrowserType:'chromium'});
     mobile.on('pageerror',error => errors.push(error.message));
     await mobile.goto(base);

@@ -104,6 +104,8 @@ def prove(command, adventure, home, proofs):
             terminal.action(b"\x1b[C")
             assert terminal.capture(1.25) == b"", "untimed HUD redrew while exploring"
             terminal.action(b"\x1b[1;2C")
+            terminal.action(b"v", b"Full map")
+            terminal.action(b"v", b"Lantern fog")
         else:
             terminal.action(b"?", b"MINES HELP")
             restored = terminal.action(b"?")

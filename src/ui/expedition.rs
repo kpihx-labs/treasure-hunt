@@ -55,6 +55,7 @@ pub fn run(path: &str, seed: Option<u64>, resume: bool) -> io::Result<()> {
             .map(|board| board.adventurer)
             .unwrap_or(Point { x: 0, y: 0 }),
         run,
+        lantern_enabled: config.lantern_fog_enabled(),
         config,
         store: store.ok(),
         tool: None,
@@ -62,6 +63,7 @@ pub fn run(path: &str, seed: Option<u64>, resume: bool) -> io::Result<()> {
         notice: String::new(),
         origin: Point { x: 0, y: 0 },
         visible: (0, 0),
+        cell_width: 2,
     };
     let mut out = io::stdout();
     let _guard = TerminalGuard::enter(&mut out)?;
@@ -102,7 +104,7 @@ pub fn run(path: &str, seed: Option<u64>, resume: bool) -> io::Result<()> {
                 dirty = true;
             }
             Event::Mouse(mouse) if mouse.row >= 3 && mouse.column >= 1 => {
-                let x = (mouse.column - 1) / 2;
+                let x = (mouse.column - 1) / expedition.cell_width;
                 let y = mouse.row - 3;
                 if x < expedition.visible.0 && y < expedition.visible.1 {
                     let at = Point {
@@ -131,6 +133,7 @@ pub fn run(path: &str, seed: Option<u64>, resume: bool) -> io::Result<()> {
 }
 
 struct Expedition {
+    lantern_enabled: bool,
     run: Run,
     config: Configuration,
     store: Option<Store>,
@@ -140,6 +143,7 @@ struct Expedition {
     notice: String,
     origin: Point,
     visible: (u16, u16),
+    cell_width: u16,
 }
 
 impl Expedition {
@@ -210,6 +214,10 @@ impl Expedition {
     fn keyboard(&mut self, key: KeyEvent) -> bool {
         if key.code == KeyCode::Char('q') {
             return false;
+        }
+        if key.code == KeyCode::Char('v') && key.kind == KeyEventKind::Press {
+            self.lantern_enabled = !self.lantern_enabled;
+            return true;
         }
         let view = self.run.view();
         if view.shop.is_some() {
@@ -295,7 +303,7 @@ impl Expedition {
 
     fn draw(&mut self) -> io::Result<(Frame, bool)> {
         let (width, height) = terminal::size()?;
-        let view = self.run.view();
+        let view = self.run.view_with_lantern(self.lantern_enabled);
         let theme = &self.config.document()["themes"][view.theme];
         let mut frame = Frame::new((width, height));
         let line = |frame: &mut Frame, y, text: &str| frame.put(1, y, text, *"".white().style());
@@ -352,7 +360,22 @@ impl Expedition {
                 "↑↓ select  Enter buy  Esc continue  S save  Q quit",
             );
         } else if let Some(board) = view.board {
-            let cols = (width.saturating_sub(2) / 2).min(board.width);
+            self.cell_width = if board.full_reveal && board.width > width.saturating_sub(2) / 2 {
+                1
+            } else {
+                2
+            };
+            let cols = (width.saturating_sub(2) / self.cell_width).min(board.width);
+            let mode = if board.full_reveal {
+                "Full map"
+            } else if board.full_reveal_limited {
+                "Full map exceeds cell limit"
+            } else if board.lantern_lit {
+                "Lantern fog"
+            } else {
+                "Map visibility"
+            };
+            line(&mut frame, 2, &format!("V view · {mode}"));
             let rows = height.saturating_sub(7).min(board.height);
             let left = self.aim.x.saturating_sub(cols / 2).min(board.width - cols);
             let top = self.aim.y.saturating_sub(rows / 2).min(board.height - rows);
@@ -367,11 +390,12 @@ impl Expedition {
                     let cell = &board.cells
                         [usize::from(at.y) * usize::from(board.width) + usize::from(at.x)];
                     let tiles = &theme["tiles"];
-                    let base = if cell.revealed {
-                        &tiles["floor"]
-                    } else {
-                        &tiles["covered"]
-                    };
+                    let base =
+                        if cell.revealed || (board.full_reveal && !board.awaiting_first_reveal) {
+                            &tiles["floor"]
+                        } else {
+                            &tiles["covered"]
+                        };
                     let visual = if at == board.adventurer {
                         &tiles["player"]
                     } else if cell.flagged {
@@ -430,9 +454,9 @@ impl Expedition {
                         color(&visual["foreground"], Color::White)
                     };
                     frame.put(
-                        1 + x * 2,
+                        1 + x * self.cell_width,
                         y + 3,
-                        &format!("{glyph} "),
+                        &format!("{glyph:<width$}", width = usize::from(self.cell_width)),
                         *"".with(fg).on(bg).style(),
                     );
                 }

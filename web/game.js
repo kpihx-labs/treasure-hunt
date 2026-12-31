@@ -255,6 +255,16 @@ function renderShop() {
   }
 }
 
+function sizeBoard(board) {
+  const size = config.themes[view.theme].tile_size;
+  tileSize = board.full_reveal
+    ? Math.max(1, Math.min(size, Math.floor(viewport.clientWidth / board.width),
+      Math.floor(viewport.clientHeight / board.height)))
+    : size;
+  surface.style.width = `${board.width * tileSize}px`;
+  surface.style.height = `${board.height * tileSize}px`;
+}
+
 function sync(next, reset = false, timerOnly = false) {
   view = next;
   ambience(config.themes[view.theme].audio.ambient);
@@ -273,11 +283,12 @@ function sync(next, reset = false, timerOnly = false) {
   $('stage').textContent = view.status !== 'playing' ? humanize(view.status)
     : view.shop ? 'Trading post' : config.progression.levels[view.level].kind === 'bonus'
       ? 'Bonus passage' : `Floor ${view.fields_completed + 1}`;
-  $('board-size').textContent = view.board ? `${view.board.width} × ${view.board.height}` : '';
+  const board = view.board;
+  const mode = board?.full_reveal ? ' · Full map'
+    : board?.full_reveal_limited ? ' · Full map exceeds cell limit' : '';
+  $('board-size').textContent = board ? `${board.width} × ${board.height}${mode}` : '';
   if (view.board) {
-    tileSize = config.themes[view.theme].tile_size;
-    surface.style.width = `${view.board.width*tileSize}px`;
-    surface.style.height = `${view.board.height*tileSize}px`;
+    sizeBoard(view.board);
     if (reset) {
       viewport.scrollLeft = Math.max(0, aim.x*tileSize - viewport.clientWidth/2);
       viewport.scrollTop = Math.max(0, aim.y*tileSize - viewport.clientHeight/2);
@@ -306,7 +317,7 @@ function describe(point) {
   const detail = !c.visible ? 'Unseen' : c.flagged ? 'Marked danger'
     : f?.kind === 'stair' ? (f.stair === 'bonus' ? 'Bonus stairs' : 'Exit stairs')
     : f ? config[catalog[f.kind]][f.id].label
-    : c.revealed ? (c.clue ? `Clue ${c.clue}` : 'Open floor') : 'Covered ground';
+    : (c.revealed || (view.board.full_reveal && !view.board.awaiting_first_reveal)) ? (c.clue ? `Clue ${c.clue}` : 'Open floor') : 'Covered ground';
   return `${detail} · column ${point.x+1}, row ${point.y+1}`;
 }
 
@@ -572,7 +583,7 @@ function paint(now) {
   if (!board) return;
   const theme = config.themes[view.theme];
   const adventure = config.rules.adventurer_movement_required;
-  const usingLamp = config.rules.fog_of_war && view.status === 'playing';
+  const usingLamp = board.lantern_lit;
   const focus = hover ?? aim;
   const tool = config.tools[selected];
   const active = view.status === 'playing' && !view.shop;
@@ -599,7 +610,8 @@ function paint(now) {
     for (let x=Math.floor(topLeft.x/tileSize);x<Math.min(board.width,Math.ceil((topLeft.x+width)/tileSize));x++) {
       const point = {x,y}, i = index(point), c = board.cells[i];
       const tx = x*tileSize-topLeft.x, ty = y*tileSize-topLeft.y;
-      const kind = !c.visible ? 'fog' : c.revealed ? 'floor' : 'covered';
+      const kind = !c.visible ? 'fog'
+        : (c.revealed || (board.full_reveal && !board.awaiting_first_reveal)) ? 'floor' : 'covered';
       if (!drawSprite(theme.tiles[kind]?.sprite,tx,ty)) {
         g.drawImage(terrain(kind,theme.tiles[kind]?.background ?? theme.palette.canvas,i),tx,ty,tileSize,tileSize);
       }
@@ -727,7 +739,10 @@ $('custom').addEventListener('close',() => {
   if (view?.shop && !$('shop').open) renderShop();
 });
 viewport.addEventListener('scroll',schedule,{passive:true});
-new ResizeObserver(schedule).observe(viewport);
+new ResizeObserver(() => {
+  if (view?.board) sizeBoard(view.board);
+  schedule();
+}).observe(viewport);
 document.addEventListener('visibilitychange',() => { clock = performance.now(); });
 soundControl($('sound'));
 setInterval(() => {
