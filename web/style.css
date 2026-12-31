@@ -8,7 +8,7 @@
   color-scheme: dark;
   --shell:linear-gradient(128deg, #030304, #060607 42%, #0a0a0c 75%, #0e0e11);
   --panel:#16161a; --deep:#101013; --line:#434349;
-  --text:#ffffff; --dim:#dcdce4; --gold:#d4a15e; --jade:#a7d6ba; --hover:#27272c;
+  --text:#ffffff; --dim:#dcdce4; --gold:#d4a15e; --on-gold:#211508; --jade:#a7d6ba; --hover:#27272c;
   font: 15px/1.5 Inter, system-ui, sans-serif;
   color:var(--text); background:var(--shell) fixed;
 }
@@ -16,7 +16,7 @@
   color-scheme: light;
   --shell:linear-gradient(125deg, #f4f9fc, #e2eff7 40%, #cde1ee 74%, #bcd6e7);
   --panel:#f1f8fc; --deep:#e2eff7; --line:#abc2d2;
-  --text:#050c12; --dim:#355064; --gold:#1d6f96; --jade:#25614e; --hover:#e2eff7;
+  --text:#050c12; --dim:#355064; --gold:#1d6f96; --on-gold:#f4f9fc; --jade:#25614e; --hover:#e2eff7;
 }
 * {box-sizing:border-box}
 body {margin:0; min-height:100vh; background:transparent}
@@ -33,8 +33,8 @@ button[aria-pressed=true] {border-color:var(--gold);background:#443925;color:#ff
 .brand {display:flex;align-items:center;gap:13px;font:700 13px/1 Inter,system-ui;letter-spacing:.23em;color:var(--text);text-decoration:none}
 .seal {border:1px solid #8e7655;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;color:var(--gold);font-size:21px}
 .top-actions,.hero-right {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#open-custom {color:#261d12;background:#e8bc83;border-color:#e8bc83;font-weight:650}
-#open-custom:hover,.primary:hover {background:#ffdb9e}
+#open-custom {color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:650}
+#open-custom:hover,.primary:hover {filter:brightness(.93)}
 main {max-width:1536px;margin:auto;padding:30px max(4vw,16px) 25px}
 .hero {display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:24px}
 .eyebrow {color:var(--gold);font-size:.72rem;font-weight:750;letter-spacing:.22em;text-transform:uppercase;margin:0 0 5px}
@@ -78,7 +78,7 @@ dialog h2 {font-size:clamp(1.8rem,5vw,3rem)}
 .dialog-head {border-bottom:1px solid var(--line)}
 .dialog-foot {border-top:1px solid var(--line)}
 .dialog-head p,.dialog-foot p {margin:5px 0 0;color:var(--dim);font-size:.86rem}
-.primary {background:#e8bc83;border-color:#e8bc83;color:#261d12;font-weight:700}
+.primary {background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700}
 .custom[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .custom-content {overflow:auto;padding:16px 22px;overscroll-behavior:contain}
 .custom-top,.transfer,.tweaks {display:flex;flex-wrap:wrap;gap:10px}
