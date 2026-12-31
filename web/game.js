@@ -1,3 +1,4 @@
+import { themeControl } from './theme.js';
 import { configureControls } from "./controls.js";
 import init, { exchange } from './engine.js';
 import { terrain, illustration, icon, merchant, random } from './art.js';
@@ -6,19 +7,7 @@ import { ambience, cue, soundControl } from './sound.js';
 
 const $ = id => document.getElementById(id);
 
-const shellTheme = $('shell-theme');
-function applyShellTheme(theme) {
-  const light = theme === 'light';
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  shellTheme.firstElementChild.textContent = light ? '☀' : '☾';
-  shellTheme.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');
-}
-try { applyShellTheme(localStorage.getItem('treasure-hunt.shell-theme')); } catch {}
-shellTheme.onclick = () => {
-  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  applyShellTheme(next);
-  try { localStorage.setItem('treasure-hunt.shell-theme', next); } catch {}
-};
+themeControl($('shell-theme'));
 const viewport = $('viewport');
 const surface = $('surface');
 const canvas = $('board');

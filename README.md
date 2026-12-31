@@ -11,10 +11,10 @@ Install the Rust WebAssembly target and the matching build tool once.
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install --locked wasm-bindgen-cli --version 0.2.130
-make serve
+make web
 ```
 
-Open the URL printed by `make serve`. The launcher tries port 8000 and falls back to a free port. Use `PORT=0` to let the OS choose immediately. For static hosting, run `make web` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
+Open the URL printed by `make web`. The launcher binds to a free loopback port. Set `PORT` to prefer a stable browser origin. For static hosting, run `./scripts/build-web.sh` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
 
 | Action | Mouse or touch | Keyboard with map focus |
 |---|---|---|
@@ -27,16 +27,16 @@ Open the URL printed by `make serve`. The launcher tries port 8000 and falls bac
 
 The HUD tracks hearts, shields, gold, tools and the clock. Sound effects use Web Audio with a persistent mute toggle. The map follows the explorer and supports manual scrolling and reduced motion. With fog enabled, the lantern casts a warm circular pool of light. The configured `tuning.sight_radius` sets its reach, and walls can hide what is behind them. The explorer faces the last movement direction. Hover or aim with the keyboard to preview a route, a diggable tile, or a tool’s area.
 
-### Customizer Live
+### Settings
 
-Choose a preset or edit the rules, hearts, per-floor dimensions and spawn counts, and individual tools. Use the full JSON editor for layouts, transitions, effects, and themes. Rule changes take effect after validation and replay of the current actions with the new configuration. For edits that make a previous action illegal, **Apply & start fresh** starts a new expedition with the candidate settings and seed. The active game is preserved while an edit is invalid.
+Choose a preset or edit the rules, hearts, per-floor dimensions and spawn counts, and individual tools. Import a configuration file to load custom layouts, transitions, effects or art themes. Rule changes take effect after validation and replay of the current actions with the new configuration. For edits that make a previous action illegal, **Apply & start fresh** starts a new expedition with the candidate settings and seed. The active game is preserved while an edit is invalid.
 
-**Export JSON + seed** keeps the exact config text and a decimal string for the full unsigned 64-bit seed. Import accepts that bundle or a plain config JSON file. The terminal also accepts the exported bundle directly.
+**Export JSON** keeps the exact config text and a decimal string for the full unsigned 64-bit seed. Import accepts that bundle or a plain config JSON file. The terminal also accepts the exported bundle directly.
 
 ## Play in a terminal
 
 ```sh
-cargo run --locked -- --adventure config/presets/adventure-classic.json --seed 42
+make tui TUI_ARGS="--adventure config/presets/adventure-classic.json --seed 42"
 cargo run --locked -- --adventure treasure-hunt-config.json
 cargo run --locked -- --adventure config/presets/adventure-classic.json --seed 42 --resume
 ```

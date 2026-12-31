@@ -1,20 +1,15 @@
-.PHONY: help check install push tag push-tags release
-
-VERSION := $(shell cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
-TAG := v$(VERSION)
-PORT ?= 8000
+.DEFAULT_GOAL := web
+.PHONY: web tui check
+PORT ?= 0
+TUI_ARGS ?= --adventure config/presets/adventure-classic.json
 TEST_GUARD ?= $(HOME)/.agents/skills/k-agy/scripts/test-guard.sh
 
-help:
-	@printf '%s\n' \
-	  'make check       Format, lint, test, release-build, and smoke-test' \
-	  'make web         Build the static browser frontend into target/web' \
-	  'make serve       Build and serve the frontend on loopback' \
-	  'make install     Install the native treasure-hunt binary through Cargo' \
-	  'make push        Push main to GitLab first, then GitHub' \
-	  'make tag         Create the current version tag' \
-	  'make push-tags   Push only the current version tag' \
-	  'make release     Check, push, tag, and push the current tag'
+web:
+	./scripts/build-web.sh
+	exec python3 scripts/serve-web.py --port "$(PORT)" --directory target/web $(WEB_ARGS)
+
+tui:
+	exec cargo run --release --locked -- $(TUI_ARGS)
 
 check:
 	cargo fmt --check
@@ -28,26 +23,5 @@ check:
 	cargo run --locked -- --help
 	cargo run --locked -- --version
 	cargo run --locked -- --validate-config config/presets/*.json
-
-install: check
-	cargo install --path . --force --locked
-
-push:
-	git push gitlab main
-	git push github main
-
-tag:
-	git rev-parse --verify "refs/tags/$(TAG)" >/dev/null 2>&1 || git tag -a "$(TAG)" -m "Release $(TAG)"
-
-push-tags:
-	git push gitlab "refs/tags/$(TAG)"
-	git push github "refs/tags/$(TAG)"
-
-release: check push tag push-tags
-
-.PHONY: web serve
-web:
 	./scripts/build-web.sh
-
-serve: web
-	exec python3 scripts/serve-web.py --port "$(PORT)" --directory target/web
+	@set -e; for file in web/*.js; do node --input-type=module --check < "$$file"; done

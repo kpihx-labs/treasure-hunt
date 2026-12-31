@@ -16,7 +16,7 @@
       <button id="shell-theme" type="button" aria-label="Use light theme"><span aria-hidden="true">☾</span></button>
       <button id="input-settings" type="button">Controls</button>
       <button id="sound" aria-pressed="false">Sound on</button>
-      <button id="open-custom" aria-haspopup="dialog">Customizer Live</button>
+      <button id="open-custom" aria-haspopup="dialog">Settings</button>
     </div>
   </header>
   <main>
@@ -82,7 +82,7 @@
 
   <dialog id="custom" class="custom" aria-labelledby="custom-title">
     <div class="dialog-head">
-      <div><h2 id="custom-title">Customizer Live</h2><p>Changes apply as you edit when the current expedition can be replayed.</p></div>
+      <div><h2 id="custom-title">Settings</h2></div>
       <button id="close-custom" aria-label="Close customizer">✕</button>
     </div>
     <div class="custom-content">
@@ -90,18 +90,8 @@
         <label>Preset<select id="preset"><option value="">Custom</option></select></label>
         <label>Seed<input id="seed" inputmode="numeric" pattern="[0-9]+"></label>
       </div>
-      <div class="transfer">
-        <label class="button" for="import-config">Import JSON</label>
-        <input id="import-config" class="sr-only" type="file" accept=".json,application/json">
-        <button id="export-config">Export JSON + seed</button>
-      </div>
       <div id="config-fields"></div>
-      <details class="config-editor">
-        <summary>Full JSON configuration</summary>
-        <label class="sr-only" for="json">JSON configuration</label>
-        <textarea id="json" spellcheck="false" rows="12"></textarea>
-        <button id="apply-json">Apply JSON</button>
-      </details>
+      <div id="settings-transfer"></div>
     </div>
     <div class="dialog-foot"><p id="config-notice" role="status"></p><button class="primary" id="apply-fresh">Apply &amp; start fresh</button></div>
   </dialog>

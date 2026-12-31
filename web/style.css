@@ -20,7 +20,7 @@
 }
 * {box-sizing:border-box}
 body {margin:0; min-height:100vh; background:transparent}
-button,.button,select,input,textarea {font:inherit}
+button,.button,select,input {font:inherit}
 button,.button {
   background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:.56em .85em;
   cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px;
@@ -46,7 +46,7 @@ h1 {font-size:clamp(2.4rem,5vw,4.4rem);letter-spacing:-.043em}
 .board-head,.under-map {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 15px;color:var(--dim);font-size:.83rem}
 .board-head {border-bottom:1px solid var(--line);background:var(--panel)}
 .board-head strong {font-weight:620;color:var(--jade)}
-.lamp {display:inline-block;width:7px;height:7px;background:#a7d6ba;border-radius:50%;box-shadow:0 0 10px #8cd0aa;margin-right:6px}
+.lamp {display:inline-block;width:7px;height:7px;background:#a7d6ba;border-radius:50%;margin-right:6px}
 .viewport {height:clamp(320px,57vh,630px);overflow:auto;background:#0b1018;scrollbar-color:#586553 #121a18;overscroll-behavior:contain}
 .viewport:focus-visible {outline-offset:-3px}
 #surface {position:relative;margin-inline:auto;min-height:100%}
@@ -62,7 +62,7 @@ h1 {font-size:clamp(2.4rem,5vw,4.4rem);letter-spacing:-.043em}
 .stat + .stat {border-top:1px solid #84968725}
 .stat strong {color:var(--text);font-variant-numeric:tabular-nums}
 .stat .gold {color:var(--gold)}
-.stat .gold::before {content:"";display:inline-block;width:.58em;height:.58em;margin-right:.45em;border-radius:50%;border:1px solid #ffe6aa;background:linear-gradient(145deg,#fff1ad,#b7793e);box-shadow:0 0 9px #edba733f}
+.stat .gold::before {content:"";display:inline-block;width:.58em;height:.58em;margin-right:.45em;border-radius:50%;border:1px solid #ffe6aa;background:linear-gradient(145deg,#fff1ad,#b7793e)}
 .hearts {color:#ffa492;letter-spacing:.1em}
 #tools {display:grid;gap:7px}
 .tool {width:100%;text-align:left;justify-content:start;padding:5px 7px;min-height:43px;line-height:1.15;background:var(--panel)}
@@ -71,7 +71,7 @@ h1 {font-size:clamp(2.4rem,5vw,4.4rem);letter-spacing:-.043em}
 .tool canvas,.offer canvas {flex:none}
 kbd {font:600 .71rem/1 system-ui;white-space:nowrap;border:1px solid var(--line);border-radius:4px;padding:3px 4px;color:#e4e6d9;background:#26312c}
 footer {display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.8rem;color:var(--dim);padding:17px 1px}
-dialog {width:min(780px,calc(100% - 24px));max-height:92dvh;background:var(--panel);color:var(--text);border:1px solid #687766;border-radius:8px;padding:0;box-shadow:0 25px 100px #000b}
+dialog {width:min(780px,calc(100% - 24px));max-height:92dvh;background:var(--panel);color:var(--text);border:1px solid #687766;border-radius:8px;padding:0;box-shadow:none}
 dialog::backdrop {background:#080e0cba;backdrop-filter:blur(4px)}
 dialog h2 {font-size:clamp(1.8rem,5vw,3rem)}
 .dialog-head,.dialog-foot {display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 22px}
@@ -81,22 +81,21 @@ dialog h2 {font-size:clamp(1.8rem,5vw,3rem)}
 .primary {background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700}
 .custom[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .custom-content {overflow:auto;padding:16px 22px;overscroll-behavior:contain}
-.custom-top,.transfer,.tweaks {display:flex;flex-wrap:wrap;gap:10px}
+.custom-top,.tweaks {display:flex;flex-wrap:wrap;gap:10px}
 .custom label:not(.check,.button) {display:grid;gap:4px;font-size:.86rem;color:var(--dim)}
-.custom input:not([type=checkbox],[type=file]),.custom select,.custom textarea {width:100%;max-width:100%;color:var(--text);background:var(--deep);border:1px solid #536154;border-radius:5px;padding:6px 8px}
+.custom input:not([type=checkbox],[type=file]),.custom select {width:100%;max-width:100%;color:var(--text);background:var(--deep);border:1px solid #536154;border-radius:4px;padding:6px 8px}
 .custom input[type=number] {max-width:106px}
-.custom details {border:1px solid var(--line);border-radius:7px;margin:10px 0;padding:9px 12px}
+.custom details {border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:9px 12px}
 summary {cursor:pointer;font-weight:650;color:var(--jade)}
 .config-row {display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:7px 12px;margin:10px 0}
 .check {display:flex;align-items:center;gap:6px;font-size:.85rem;min-height:34px;background:var(--hover);border-radius:4px;padding:0 6px}
 .check input {width:17px;height:17px;accent-color:#e8bc83}
-.config-editor textarea {margin:10px 0;font:13px/1.45 ui-monospace,monospace}
-.shop {background:radial-gradient(ellipse at 26% 10%,#fce5b9,transparent 70%),#e4c3a3;color:#2c2319;border-color:#f5dcad;box-shadow:0 25px 100px #000b,inset 0 0 0 4px #a8734c55}
+.shop {background:radial-gradient(ellipse at 26% 10%,#fce5b9,transparent 70%),#e4c3a3;color:#2c2319;border-color:#f5dcad;box-shadow:none,inset 0 0 0 4px #a8734c55}
 .shop-header {background:radial-gradient(ellipse at 25% 35%,#fae3b8,transparent 65%),#dfb98e;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #8a604246}
 .shop-header canvas {width:160px;height:160px}
 .shop .eyebrow {color:#634a30}
 #offers {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;padding:16px 22px}
-.offer {display:grid;justify-items:start;gap:4px;background:linear-gradient(155deg,#fff0d6,#f3d9b8);border:1px solid #bb9771;box-shadow:0 2px 6px #66402e22;border-radius:6px;padding:10px;line-height:1.28}
+.offer {display:grid;justify-items:start;gap:4px;background:linear-gradient(155deg,#fff0d6,#f3d9b8);border:1px solid #bb9771;box-shadow:0 2px 6px #66402e22;border-radius:4px;padding:10px;line-height:1.28}
 .offer p {margin:0;font-size:.79rem}
 .offer button {width:100%;margin-top:5px}
 .shop .dialog-foot {border-color:#b89a78}
@@ -124,8 +123,6 @@ summary {cursor:pointer;font-weight:650;color:var(--jade)}
   .shop-header canvas {width:105px;height:105px}
 }
 .stat .hearts {color:#ffa492}
-#import-config:focus-visible {clip-path:none;position:static;width:auto;height:auto}
-.transfer {margin:12px 0}
 
 .touch-controls {display: none; flex-wrap: wrap; gap: 6px; margin-block: 12px}
 .touch-controls button {min-width: 44px; min-height: 44px}
@@ -136,7 +133,24 @@ summary {cursor:pointer;font-weight:650;color:var(--jade)}
   border: 1px solid var(--gold); border-radius: 8px;
 }
 .controls-dialog label {display: block; margin-block: 10px}
-.controls-dialog textarea {
-  display: block; width: 100%; max-height: 48dvh; margin-block: 6px;
-  color: inherit; background: inherit; font: 14px/1.5 ui-monospace, monospace;
-}
+
+:root { --settings-accent: var(--gold); --settings-surface: var(--deep); --settings-line: var(--line); }
+.setting-fields { display: grid; gap: .55rem; margin-block: .6rem; }
+.setting-field, .binding-line { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+.binding-line > :first-child { flex: 1; }
+.setting-field select, .setting-field input:not([type=checkbox]) { max-width: 62%; }
+.setting-field input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: var(--settings-accent); }
+.setting-field input[type=range] { accent-color: var(--settings-accent); }
+.setting-fields select { font: inherit; color: inherit; background: var(--settings-surface); border: 1px solid var(--settings-line); border-radius: 4px; padding: .45rem; }
+.setting-fields details, .controls-dialog details { border: 1px solid var(--settings-line); border-radius: 8px; padding: .55rem .7rem; }
+.setting-fields summary, .controls-dialog summary { cursor: pointer; font-weight: 650; }
+.settings-transfer { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .8rem; }
+.settings-transfer button, button.settings-transfer-button { font-size: .78rem; min-height: 34px; padding: .25rem .55rem; }
+[data-capturing] { outline: 2px solid var(--settings-accent); outline-offset: 2px; }
+.setting-fields output { text-align: end; font-size: .8rem; }
+.controls-dialog .setting-field { display: flex; margin: 0; }
+.controls-dialog form > .setting-fields { margin-block: 1rem; }
+.config-group { margin-top: .6rem; }
+.config-row .setting-field { align-items: start; }
+.config-row .setting-field input[type=range] { padding-inline: 0; border: 0; }
+.config-row output { align-self: end; font-size: .85rem; color: var(--dim); }

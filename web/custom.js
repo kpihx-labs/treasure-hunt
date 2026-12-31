@@ -1,3 +1,5 @@
+import { slider, transfer } from './settings.js';
+
 const $ = id => document.getElementById(id);
 export const humanize = id => id.replaceAll('_', ' ').replaceAll('-', ' ').replace(/^./, c => c.toUpperCase());
 const goals = ['reach_exit','reveal_safe','collect_currency','defeat_all_monsters','survive','disabled'];
@@ -27,6 +29,7 @@ export function customizer(presets, apply, onOpen) {
   function replace(source, nextSeed, nextPreset = '') {
     const next = JSON.parse(source);
     if (!next || typeof next !== 'object' || Array.isArray(next)) throw new Error('Expected a configuration object.');
+    if (!next.rules || !next.tuning) throw new Error('Configuration requires rules and tuning.');
     draft = next;
     text = source;
     seed = String(nextSeed);
@@ -37,13 +40,12 @@ export function customizer(presets, apply, onOpen) {
   function edited() {
     report('Validating changes…');
     text = JSON.stringify(draft, null, 2);
-    $('json').value = text;
     preset = menu.value = '';
     clearTimeout(delay);
     delay = setTimeout(() => commit(), 250);
   }
 
-  function section(title, open = false) {
+  function section(title, open = false, parent = $('config-fields')) {
     const details = document.createElement('details');
     const summary = document.createElement('summary');
     const row = document.createElement('div');
@@ -51,7 +53,7 @@ export function customizer(presets, apply, onOpen) {
     summary.textContent = title;
     row.className = 'config-row';
     details.append(summary,row);
-    $('config-fields').append(details);
+    parent.append(details);
     return row;
   }
 
@@ -63,6 +65,7 @@ export function customizer(presets, apply, onOpen) {
     if (type === 'boolean') {
       label.className = 'check';
       input.type = 'checkbox';
+      input.setAttribute('role', 'switch');
       input.checked = (object[key] ?? fallback) === true;
     } else {
       input.type = 'number';
@@ -101,27 +104,45 @@ export function customizer(presets, apply, onOpen) {
   }
 
   function render() {
-    const open = new Set([...$('config-fields').querySelectorAll('details[open] summary')].map(e => e.textContent));
+    const open = new Set([...$('config-fields').querySelectorAll('details[open] > summary')].map(e => e.textContent));
     menu.value = preset;
     $('seed').value = seed;
-    $('json').value = text;
     $('config-fields').replaceChildren();
-    const rules = draft.rules ?? {};
-    const row = section('Expedition rules',true);
-    // Include optional schema switches missing from an imported document.
+    const rules = draft.rules;
+    const essentials = document.createElement('div');
+    essentials.className = 'config-row';
+    $('config-fields').append(essentials);
+    field(essentials, rules, 'lantern_fog_enabled', 'Lantern fog', 'boolean', true);
+    goal(essentials, rules);
+    slider(essentials, 'Lantern radius', draft.tuning.sight_radius, 1, 200, 1, value => {
+      draft.tuning.sight_radius = value;
+      edited();
+    });
+    const row = section('Expedition rules', open.has('Expedition rules'));
     for (const key of ruleKeys) field(row,rules,key,humanize(key),'boolean');
-    field(row, rules, 'lantern_fog_enabled', 'Lantern fog', 'boolean', true);
-    field(row, draft.tuning, 'max_full_reveal_cells', 'Full map cell limit', 'number', 1200);
-    goal(row,rules);
     const tuning = section('Hearts & tuning',open.has('Hearts & tuning'));
-    for (const [key,value] of Object.entries(draft.tuning ?? {})) {
-      if (key !== 'max_full_reveal_cells' && ['boolean','number'].includes(typeof value)) field(tuning,draft.tuning,key,humanize(key));
+    field(tuning, draft.tuning, 'max_full_reveal_cells', 'Full map cell limit', 'number', 1200);
+    for (const [key,value] of Object.entries(draft.tuning)) {
+      if (!['max_full_reveal_cells', 'sight_radius'].includes(key) && ['boolean','number'].includes(typeof value)) {
+        field(tuning,draft.tuning,key,humanize(key));
+      }
     }
+    const fieldsGroup = section('Fields', open.has('Fields'));
+    fieldsGroup.className = 'config-group';
     for (const [id, level] of Object.entries(draft.progression?.levels ?? {})) {
       const title = `Field · ${level.label ?? id}`;
-      const fields = section(title,open.has(title));
+      const fields = section(title,open.has(title),fieldsGroup);
       goal(fields,level,true);
       field(fields,level,'timer_seconds','Time limit (seconds)','number');
+      const theme = document.createElement('select');
+      for (const [key, style] of Object.entries(draft.themes ?? {})) {
+        theme.add(new Option(style.label ?? humanize(key), key));
+      }
+      theme.value = level.theme;
+      theme.onchange = () => { level.theme = theme.value; edited(); };
+      const label = document.createElement('label');
+      label.append('Field theme', theme);
+      fields.append(label);
       if (!level.board) continue;
       for (const key of ['width','height']) field(fields,level.board,key,humanize(key));
       for (const name of ['start','exit']) {
@@ -147,9 +168,14 @@ export function customizer(presets, apply, onOpen) {
       }
     }
     for (const group of ['tools','traps','obstacles','monsters','loot','shops']) {
-      for (const [id,item] of Object.entries(draft[group] ?? {})) {
-        const title = `${humanize(group)} · ${item.label ?? id}`;
-        const fields = section(title,open.has(title));
+      const entries = Object.entries(draft[group] ?? {});
+      if (!entries.length) continue;
+      const name = humanize(group);
+      const groupFields = section(name, open.has(name));
+      groupFields.className = 'config-group';
+      for (const [id,item] of entries) {
+        const title = item.label ?? humanize(id);
+        const fields = section(title,open.has(title),groupFields);
         for (const [key,value] of Object.entries(item)) {
           if (['boolean','number'].includes(typeof value)) field(fields,item,key,humanize(key));
         }
@@ -160,7 +186,7 @@ export function customizer(presets, apply, onOpen) {
     }
   }
 
-  const ruleKeys = Object.keys(JSON.parse(Object.values(presets)[0]).rules).filter(key => key !== 'win_condition');
+  const ruleKeys = Object.keys(JSON.parse(Object.values(presets)[0]).rules).filter(key => !['win_condition', 'lantern_fog_enabled'].includes(key));
   const openDialog = () => {
     onOpen();
     dialog.showModal();
@@ -175,38 +201,17 @@ export function customizer(presets, apply, onOpen) {
     commit();
   };
   $('seed').onchange = e => { seed = e.target.value; commit(); };
-  $('apply-json').onclick = () => {
-    try { replace($('json').value,seed); commit(); }
-    catch (error) { report(error.message); }
-  };
   $('apply-fresh').onclick = () => {
-    try {
-      if ($('json').value !== text) replace($('json').value,$('seed').value);
-      seed = $('seed').value;
-      commit(true);
-    } catch (error) { report(error.message); }
+    seed = $('seed').value;
+    commit(true);
   };
-  $('import-config').onchange = async e => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const source = await file.text();
-      const data = JSON.parse(source);
-      if (data?.format === 'treasure-hunt-config-v1' && typeof data.config === 'string') {
-        replace(data.config, data.seed);
-      } else replace(source, data?.tuning?.default_seed ?? seed);
-      commit();
-    } catch (error) { report(error.message); }
-  };
-  $('export-config').onclick = () => {
-    const envelope = {format:'treasure-hunt-config-v1',seed:$('seed').value.trim(),config:$('json').value};
-    const url = URL.createObjectURL(new Blob([JSON.stringify(envelope,null,2)],{type:'application/json'}));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'treasure-hunt-config.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  transfer($('settings-transfer'), data => {
+    if (!dialog.open) return;
+    if (data?.format === 'treasure-hunt-config-v1' && typeof data.config === 'string') {
+      replace(data.config, data.seed);
+    } else replace(JSON.stringify(data), data?.tuning?.default_seed ?? seed);
+    commit();
+  }, () => ({format:'treasure-hunt-config-v1',seed:$('seed').value.trim(),config:text}),
+  'treasure-hunt-config.json', report);
   return { replace };
 }
