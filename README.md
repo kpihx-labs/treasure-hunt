@@ -14,7 +14,7 @@ cargo install --locked wasm-bindgen-cli --version 0.2.130
 make serve
 ```
 
-The default URL is http://127.0.0.1:8000. Use `make serve PORT=8080` for another port. For static hosting, run `make web` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
+Open the URL printed by `make serve`. The launcher tries port 8000 and falls back to a free port. Use `PORT=0` to let the OS choose immediately. For static hosting, run `make web` and serve the contents of `target/web/` over HTTP. The game runs in the browser after the static files load. For a reproducible start, use `?seed=42` and optionally `&preset=sandbox-custom`.
 
 | Action | Mouse or touch | Keyboard with map focus |
 |---|---|---|
@@ -56,3 +56,8 @@ The gate checks formatting, native and WebAssembly Clippy, tests under the test 
 ## License
 
 Business Source License 1.1. Personal, noncommercial, teaching, and academic production use is granted. The project converts to AGPL-3.0-only on 2030-11-05.
+
+The browser **Controls** dialog accepts a local JSON profile for keyboard
+shortcuts, gamepad buttons and signed axes, and touch direction buttons.
+Use `code:KeyW` for a physical key position or `w` for its character.
+The browser reports all attached keyboards as one input source.

@@ -1,9 +1,24 @@
+import { configureControls } from "./controls.js";
 import init, { exchange } from './engine.js';
 import { terrain, illustration, icon, merchant, random } from './art.js';
 import { customizer, humanize } from './custom.js';
 import { ambience, cue, soundControl } from './sound.js';
 
 const $ = id => document.getElementById(id);
+
+const shellTheme = $('shell-theme');
+function applyShellTheme(theme) {
+  const light = theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  shellTheme.firstElementChild.textContent = light ? '☀' : '☾';
+  shellTheme.setAttribute('aria-label', light ? 'Use dark theme' : 'Use light theme');
+}
+try { applyShellTheme(localStorage.getItem('treasure-hunt.shell-theme')); } catch {}
+shellTheme.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  applyShellTheme(next);
+  try { localStorage.setItem('treasure-hunt.shell-theme', next); } catch {}
+};
 const viewport = $('viewport');
 const surface = $('surface');
 const canvas = $('board');
@@ -430,16 +445,13 @@ canvas.onpointermove = event => {
 };
 canvas.onpointerleave = () => { hover = null; schedule(); };
 
-document.addEventListener('keydown', event => {
-  if (!view?.board || $('shop').open || $('custom').open ||
-      (event.target !== document.body && event.target !== viewport)) return;
-  const key = event.key.toLowerCase();
-  const delta = directions[['arrowup','arrowright','arrowdown','arrowleft'].indexOf(key)]
-    ?? {w:directions[0],d:directions[1],s:directions[2],a:directions[3]}[key];
+const directionNames = ['up', 'right', 'down', 'left'];
+function dispatchControl(action, shift = false, repeat = false) {
+  if (!action || !view?.board || document.querySelector('dialog[open]')) return;
+  const delta = directions[directionNames.indexOf(action)];
   if (delta) {
-    event.preventDefault();
     ++routeId;
-    const targeting = event.shiftKey || selected || !config.rules.adventurer_movement_required;
+    const targeting = shift || selected || !config.rules.adventurer_movement_required;
     const origin = targeting ? aim ?? view.board.adventurer : view.board.adventurer;
     const at = {x:origin.x+delta[0],y:origin.y+delta[1]};
     if (!inBounds(at)) return;
@@ -454,12 +466,12 @@ document.addEventListener('keydown', event => {
     } else play({action:'explore',at});
     return;
   }
-  if (event.repeat) return;
-  if (/^[1-9]$/.test(key)) selectTool(toolKeys()[Number(key)-1]);
-  else if (key === 'enter' || key === ' ') { event.preventDefault(); activate(aim ?? view.board.adventurer); }
-  else if (key === 'f') { ++routeId; play({action:'flag',at:aim ?? view.board.adventurer}); }
-  else if (key === 'c') { ++routeId; play({action:'chord',at:aim ?? view.board.adventurer}); }
-  else if (key === 'escape') {
+  if (repeat) return;
+  if (/^tool_[1-9]$/.test(action)) selectTool(toolKeys()[Number(action.at(-1))-1]);
+  else if (action === 'activate') activate(aim ?? view.board.adventurer);
+  else if (action === 'flag') { ++routeId; play({action:'flag',at:aim ?? view.board.adventurer}); }
+  else if (action === 'chord') { ++routeId; play({action:'chord',at:aim ?? view.board.adventurer}); }
+  else if (action === 'cancel') {
     ++routeId;
     selected = hover = null;
     setFlag(false);
@@ -467,6 +479,22 @@ document.addEventListener('keydown', event => {
     announce(defaultNotice());
     schedule();
   }
+}
+
+const controlAction = configureControls({
+  launcher: $('input-settings'), touch: $('touch-controls'), dispatch: dispatchControl,
+  defaults: {
+    up: ['ArrowUp', 'w'], right: ['ArrowRight', 'd'], down: ['ArrowDown', 's'], left: ['ArrowLeft', 'a'],
+    activate: ['Enter', ' '], flag: ['f'], chord: ['c'], cancel: ['Escape'],
+    ...Object.fromEntries(Array.from({length: 9}, (_, i) => [`tool_${i+1}`, [String(i+1)]])),
+  },
+});
+document.addEventListener('keydown', event => {
+  if (event.target !== document.body && event.target !== viewport) return;
+  const action = controlAction(event);
+  if (!action) return;
+  event.preventDefault();
+  dispatchControl(action, event.shiftKey, event.repeat);
 });
 
 function burst(at,kind,start) {
