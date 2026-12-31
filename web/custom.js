@@ -1,3 +1,4 @@
+import { showPiDialog } from './pi-shell.js';
 import { slider, transfer } from './settings.js';
 
 const $ = id => document.getElementById(id);
@@ -189,7 +190,8 @@ export function customizer(presets, apply, onOpen) {
   const ruleKeys = Object.keys(JSON.parse(Object.values(presets)[0]).rules).filter(key => !['win_condition', 'lantern_fog_enabled'].includes(key));
   const openDialog = () => {
     onOpen();
-    dialog.showModal();
+    if (document.querySelector('dialog[open]')) dialog.showModal();
+    else void showPiDialog(dialog, 'shape:torch');
   };
   $('open-custom').onclick = openDialog;
   $('shop-custom').onclick = openDialog;
